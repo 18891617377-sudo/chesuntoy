@@ -1,0 +1,157 @@
+# CHESUN Uninstaller PUP signature list
+# Source: Malware-Patch (MIT License, https://github.com/the1812/Malware-Patch)
+# Derived from its certificate-map.json, display-names.json and 253 .cer certificate subjects.
+
+# certificate subjects / brand names
+ Engineering Excellence
+2345
+2345.com
+360
+6789
+爱奇艺
+奥格威
+百度
+百胜通
+暴风集团股份有限公司
+暴风影音
+北京奥格威网络科技有限公司
+北京酷我科技有限公司
+成都奇鲁科技有限公司
+风尚云起文化传媒（北京）有限公司
+风行
+格式工厂
+广州虎牙信息科技有限公司
+广州津虹网络传媒有限公司
+国内版Flash
+嗨格式
+合肥听风雨网络科技有限公司
+虎牙
+金山
+酷狗
+酷我
+快压
+乐视
+起点
+驱动人生
+软媒
+瑞星
+上海广乐网络科技有限公司
+上海聚力传媒技术有限公司
+上海展盟网络科技有限公司
+深圳市迅雷网络技术有限公司
+搜狗
+搜狐
+苏州开心盒子软件有限公司
+腾讯
+天津珊瑚信息科技有限公司
+天津迅读科技有限公司
+天门数迈科技有限公司
+头条视频
+暇光软件科技（上海）有限公司
+小黑记事本
+迅读
+迅雷
+永楚
+优酷
+云表
+Alibaba (China) Network Technology Co.
+ALIBABA (CHINA) NETWORK TECHNOLOGY CO.
+Anhui Shabake Network Technology Co.
+Aogewei
+Baidu
+Baidu (China) Co.
+Baishengtong
+Baofeng
+Baofeng Video
+Beijing Baidu Netcom Science and Technology Co.
+BeiJing Baidu Netcom Science Technology Co.
+Beijing Duyou Science and Technology Co.
+Beijing Funshion Online Technologies Ltd.
+Beijing iQIYI Science & Technology Co.
+BeiJing IQIYI Science & Techonology Co.
+Beijing Kingsoft Security software Co.
+BEIJING KUWO TECHNOLOGY CO.
+Beijing Qihu Technology Co.
+BEIJING QIYI CENTURY SCIENCE&TECHNOLOGY CO.
+Beijing Rising Information Technology Corporation Limited
+Beijing Rising Network Security Technology Co.
+Beijing Sogou Technology Development Co.
+Chengdu Aishang Office Technology Co.
+Chengdu Qilu Technology Co. Ltd.
+Chongqing Zhongcheng Network Technology Co. Ltd.
+DongfangToutiao
+Driver Life
+DriverLife
+FlashCN
+Format Factory
+FormatFactory
+FOX INFORMATION TECHNOLOGY (TIANJIN) LIMITED
+Funshion
+Geshi Inc.
+Grid Verse  Network Technology Co.
+Guangdong Fengqi Technology Co.
+Guangxi Yunao Network Technology Co.
+Guangzhou Jinhong Network Media Co.
+GuangZhou KuGou Computer Technology Co.
+Guangzhou KuGou Computer Technology Co.
+Guangzhou Kugou Technology Co.
+He Fei Yun Biao Xin Xi Ke Ji You Xian Gong Si
+Hefei Yunbiao Information Technology Co.
+Hei Note
+HeiNote
+Hi Ge Shi
+Higeshi
+Huya
+iQIYI
+Kingsoft
+Kuai Zip
+KuaiZip
+Kugou
+Kuwo
+LE SHI INTERNET INFORMATION & TECHNOLOGY CORP.
+LeTV
+NetEase Youdao Information Technology (Beijing) Co.
+NetEase(Hangzhou)
+NetEase(Hangzhou) Network Co. Ltd.
+P2P下载器
+PPLive Corporation
+PPTV
+Qidian
+Qihoo 360 Software (Beijing) Company Limited
+Qingdao Ruanmei Network Technology Co.
+Rising
+Riyue
+Riyue Tongxing Information Technology (Beijing) Co.
+Ruanmei
+Shaji
+Shanghai 2345 Mobile Technology Co.
+Shanghai Oriental Webcasting Co. Ltd.
+Shanghai Shaji Network Technology Co.
+Shenzhen Chongcheng Yuanshun Technology Co.
+Shenzhen Drive The Life Technology Co.
+Shenzhen DriveTheLife Software Technology Co.Ltd
+SHENZHEN THUNDER NETWORKING TECHNOLOGIES LTD.
+ShenZhen Thunder Networking Technologies Ltd.
+Shenzhen Xunlei Network Technology Co.
+Sogou
+Sogou.com
+Sohu
+Suzhou Xingchen Network Technology Co.
+TAOBAO (CHINA) SOFTWARE CO.
+Tencent
+Tencent Technology (Shenzhen) Company Limited
+Tencent Technology(Shenzhen) Company Limited
+Thunder
+Toutiao Video
+Tuling Times Information Technology (Beijing) Co.
+WindSoul
+XIAMEN BAISHENGTONG SOFTWARE TECHNOLOG CO.
+Xiamen Baishengtong Software Technology Co.
+Xundu
+Yongchu
+Youku
+Yunbiao
+YY
+YY Inc.
+ZhongCheng
+Zhuhai Kingsoft Office Software Co.

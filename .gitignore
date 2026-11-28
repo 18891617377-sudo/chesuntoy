@@ -9,3 +9,11 @@ sandbox-shots/
 # OS junk
 Thumbs.db
 desktop.ini
+
+# local packaging / VM test artifacts
+package-v*/
+srcstage-v*/
+test-vm/
+tests/
+sandbox-test/
+release-v*/

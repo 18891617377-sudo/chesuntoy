@@ -22,11 +22,19 @@ namespace MetroUninstaller
             Report(progress, "扫描安装目录…");
             ScanInstallDir(app, items, seen, progress);
 
+            Report(progress, "扫描 Program Files 同目录残留…");
+            ScanInstallRoots(app, items, seen);
+            if (app.SuspicionScore > 0) ScanKnownPupFolders(app, items, seen);
+
             Report(progress, "扫描用户配置与公共数据目录…");
             ScanDataDirs(app, items, seen);
 
             Report(progress, "扫描注册表…");
             ScanRegistry(app, items, seen);
+
+            Report(progress, "扫描 App Paths 与幽灵卸载项…");
+            ScanAppPaths(app, items, seen);
+            ScanUninstallEntries(app, items, seen);
 
             Report(progress, "扫描服务与计划任务…");
             ScanServices(app, items, seen);
@@ -185,6 +193,57 @@ namespace MetroUninstaller
             return full;
         }
 
+        /// <summary>
+        /// Geek / IObit 会扫 Program Files 里的“同名残留目录”。
+        /// 只扫顶层目录，命中才递归算大小；不做全盘遍历。
+        /// </summary>
+        private static void ScanInstallRoots(InstalledApp app, List<ResidueItem> items, HashSet<string> seen)
+        {
+            string publisherNorm = SoftwareInventory.Normalize(app.Publisher);
+            string[] roots = new string[]
+            {
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFilesX86)
+            };
+            foreach (string root in roots)
+            {
+                if (string.IsNullOrEmpty(root) || !Directory.Exists(root)) continue;
+                try
+                {
+                    foreach (string dir in Directory.GetDirectories(root))
+                    {
+                        string leaf = Path.GetFileName(dir);
+                        if (string.Equals(leaf, "WindowsApps", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(leaf, "Common Files", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(leaf, "Microsoft", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        string why = MatchName(leaf, app);
+                        if (why.Length > 0)
+                        {
+                            Add(items, seen, "dir", dir, "Program Files 同目录残留（" + why + "）",
+                                DirSize(dir, 30000), "Program Files 目录名匹配");
+                            continue;
+                        }
+
+                        if (publisherNorm.Length > 3 && SoftwareInventory.Normalize(leaf) == publisherNorm)
+                        {
+                            foreach (string sub in Directory.GetDirectories(dir))
+                            {
+                                string why2 = MatchName(Path.GetFileName(sub), app);
+                                if (why2.Length == 0) continue;
+                                Add(items, seen, "dir", sub, "Program Files 发布者目录下的残留（" + why2 + "）",
+                                    DirSize(sub, 30000), "发布者目录");
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex) { Log.Warn("扫描 Program Files 失败：" + root + " — " + ex.Message); }
+            }
+        }
+
         private static void ScanDataDirs(InstalledApp app, List<ResidueItem> items, HashSet<string> seen)
         {
             string[] roots = new string[]
@@ -247,6 +306,38 @@ namespace MetroUninstaller
         {
             long size = DirSize(dir, 30000);
             Add(items, seen, "dir", dir, "用户配置/数据目录", size, why);
+        }
+
+        /// <summary>
+        /// 显示名与目录名不一致的 PUP（布丁压缩 → BDZipper、2345软件管家 → SoftMgr_2345）：
+        /// 用 SoftCNKiller folder.txt 的中文标签反查目录，再在各常见根目录下确认存在。
+        /// </summary>
+        private static void ScanKnownPupFolders(InstalledApp app, List<ResidueItem> items, HashSet<string> seen)
+        {
+            List<string> hints = PupDatabase.KnownFolderHints(app.Name);
+            if (hints.Count == 0) return;
+
+            string[] roots = new string[]
+            {
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
+            };
+            foreach (string root in roots)
+            {
+                if (string.IsNullOrEmpty(root) || !Directory.Exists(root)) continue;
+                foreach (string hint in hints)
+                {
+                    string rel = hint.Trim('\\');
+                    if (rel.Length == 0) continue;
+                    string path = Path.Combine(root, rel);
+                    if (!Directory.Exists(path)) continue;
+                    Add(items, seen, "dir", path, "已知流氓名单目录（" + app.Name + "）",
+                        DirSize(path, 30000), "SoftCNKiller folder 标签命中");
+                }
+            }
         }
 
         private static long DirSize(string dir, int limit)
@@ -342,6 +433,97 @@ namespace MetroUninstaller
             catch (Exception ex) { Log.Warn("扫描注册表 Software 失败：" + ex.Message); }
         }
 
+        /// <summary>
+        /// App Paths 是 Geek / IObit 深度扫描常查的位置：
+        /// 软件卸载后仍可能留下 HKCU/HKLM\...\App Paths\xxx.exe 的默认值。
+        /// </summary>
+        private static void ScanAppPaths(InstalledApp app, List<ResidueItem> items, HashSet<string> seen)
+        {
+            string[] entries = new string[]
+            {
+                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\App Paths",
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths",
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths"
+            };
+            foreach (string full in entries)
+            {
+                try
+                {
+                    RegistryKey hive = full.StartsWith("HKEY_CURRENT_USER") ? Registry.CurrentUser : Registry.LocalMachine;
+                    string sub = full.StartsWith("HKEY_CURRENT_USER")
+                        ? full.Substring("HKEY_CURRENT_USER\\".Length)
+                        : full.Substring("HKEY_LOCAL_MACHINE\\".Length);
+                    using (RegistryKey root = hive.OpenSubKey(sub))
+                    {
+                        if (root == null) continue;
+                        foreach (string name in root.GetSubKeyNames())
+                        {
+                            using (RegistryKey k = root.OpenSubKey(name))
+                            {
+                                if (k == null) continue;
+                                string path = SoftwareInventory.AsString(k.GetValue(""));
+                                string why = MatchName(name, app);
+                                bool pathHit = path.Length > 0 && (
+                                    (!string.IsNullOrEmpty(app.InstallLocation) &&
+                                     path.IndexOf(app.InstallLocation, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                                    (!string.IsNullOrEmpty(app.DisplayIcon) &&
+                                     path.IndexOf(app.DisplayIcon, StringComparison.OrdinalIgnoreCase) >= 0));
+                                if (why.Length == 0 && !pathHit) continue;
+                                Add(items, seen, "regkey", full + "\\" + name,
+                                    "App Paths 残留：" + (path.Length > 0 ? path : name),
+                                    0, pathHit ? "App Paths 指向安装路径" : ("App Paths 名称匹配：" + why));
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex) { Log.Warn("扫描 App Paths 失败：" + full + " — " + ex.Message); }
+            }
+        }
+
+        /// <summary>扫描同名/同发布者的重复 Uninstall 幽灵项。</summary>
+        private static void ScanUninstallEntries(InstalledApp app, List<ResidueItem> items, HashSet<string> seen)
+        {
+            string[] entries = new string[]
+            {
+                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall",
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+                @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
+            };
+            foreach (string full in entries)
+            {
+                try
+                {
+                    RegistryKey hive = full.StartsWith("HKEY_CURRENT_USER") ? Registry.CurrentUser : Registry.LocalMachine;
+                    string sub = full.StartsWith("HKEY_CURRENT_USER")
+                        ? full.Substring("HKEY_CURRENT_USER\\".Length)
+                        : full.Substring("HKEY_LOCAL_MACHINE\\".Length);
+                    using (RegistryKey root = hive.OpenSubKey(sub))
+                    {
+                        if (root == null) continue;
+                        foreach (string name in root.GetSubKeyNames())
+                        {
+                            string keyPath = full + "\\" + name;
+                            if (!string.IsNullOrEmpty(app.RegistryPath) &&
+                                string.Equals(keyPath, app.RegistryPath, StringComparison.OrdinalIgnoreCase))
+                                continue;
+                            using (RegistryKey k = root.OpenSubKey(name))
+                            {
+                                if (k == null) continue;
+                                string display = SoftwareInventory.AsString(k.GetValue("DisplayName"));
+                                string why = MatchName(display, app);
+                                if (why.Length == 0) continue;
+                                string uninstall = SoftwareInventory.AsString(k.GetValue("UninstallString"));
+                                Add(items, seen, "regkey", keyPath,
+                                    "幽灵卸载项：" + display + (uninstall.Length > 0 ? "（" + uninstall + "）" : "（无卸载命令）"),
+                                    0, "Uninstall 条目名称匹配：" + why);
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex) { Log.Warn("扫描幽灵卸载项失败：" + full + " — " + ex.Message); }
+            }
+        }
+
         private static void ScanServices(InstalledApp app, List<ResidueItem> items, HashSet<string> seen)
         {
             try
@@ -365,7 +547,8 @@ namespace MetroUninstaller
                             {
                                 string dn = SoftwareInventory.AsString(k.GetValue("DisplayName"));
                                 if (dn.Length > 0) why = MatchName(dn, app);
-                                if (why.Length > 0) why = "服务显示名匹配：" + why;
+                                if (why.Length == 0) why = MatchName(name, app);
+                                if (why.Length > 0) why = "服务名称匹配：" + why;
                             }
                             if (why.Length == 0) continue;
 
@@ -412,9 +595,10 @@ namespace MetroUninstaller
                     bool hit = (!string.IsNullOrEmpty(loc) && low.IndexOf(loc, StringComparison.Ordinal) >= 0)
                         || (!string.IsNullOrEmpty(exe) && low.IndexOf(exe, StringComparison.Ordinal) >= 0
                             && low.IndexOf(SoftwareInventory.Normalize(app.Name), StringComparison.Ordinal) >= 0);
+                    string taskName = f.Substring(root.Length).TrimStart('\\');
+                    if (!hit && MatchName(Path.GetFileNameWithoutExtension(f), app).Length > 0) hit = true;
                     if (!hit) continue;
 
-                    string taskName = f.Substring(root.Length).TrimStart('\\');
                     Add(items, seen, "task", taskName, "计划任务 XML 引用了该软件", 0, "任务定义匹配");
                 }
                 foreach (string d in Directory.GetDirectories(dir))
@@ -448,6 +632,7 @@ namespace MetroUninstaller
                                     data.IndexOf(app.InstallLocation, StringComparison.OrdinalIgnoreCase) >= 0);
                                 if (!hit && !string.IsNullOrEmpty(app.DisplayIcon))
                                     hit = data.IndexOf(app.DisplayIcon, StringComparison.OrdinalIgnoreCase) >= 0;
+                                if (!hit) hit = MatchName(v, app).Length > 0;
                                 if (!hit) continue;
 
                                 string full = (hive == Registry.CurrentUser ? "HKEY_CURRENT_USER\\" : "HKEY_LOCAL_MACHINE\\") + key;
@@ -571,6 +756,8 @@ namespace MetroUninstaller
                         target.StartsWith(app.InstallLocation.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase));
                     if (!hit && !string.IsNullOrEmpty(app.DisplayIcon))
                         hit = target.Equals(app.DisplayIcon, StringComparison.OrdinalIgnoreCase);
+                    if (!hit && MatchName(Path.GetFileNameWithoutExtension(f), app).Length > 0)
+                        hit = true;
                     if (!hit) continue;
 
                     long size = 0;

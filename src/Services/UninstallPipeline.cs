@@ -80,6 +80,19 @@ namespace MetroUninstaller
             }
             else L("已跳过卸载程序，直接进入残留清理。");
 
+            // Geek / IObit 的关键差异：官方卸载器跑完后，再扫描一次“新暴露出来”的残留。
+            // 预扫描只能看到卸载前的安装目录；卸载器删掉一部分后，AppData、Program Files 同目录、
+            // App Paths、Uninstall 幽灵项才会真正暴露出来。
+            if (runUninstaller && !app.SystemComponent)
+            {
+                L("深度残留：官方卸载器结束后重新扫描…");
+                List<ResidueItem> after = ResidueScanner.Scan(app, L);
+                if (items == null) items = new List<ResidueItem>();
+                int added = MergeResidue(items, after);
+                r.Items = items;
+                L("深度残留：新增 " + added + " 项（Geek/IObit 风格二次扫描）。");
+            }
+
             // 4. 备份
             BackupSession session = null;
             if (Config.BackupBeforeDelete)
@@ -303,6 +316,9 @@ namespace MetroUninstaller
                         {
                             if (Admin.IsAdmin)
                             {
+                                // 先自动解除用户态占用：Watchdog/更新器/托盘进程经常一边占用
+                                // 一边在被删目录里重建文件，不杀它就只能反复失败。
+                                ProcessTools.KillProcessesUsingPath(it.Target, false, L);
                                 L("删除被拒绝，正在接管所有权后重试：" + it.Target);
                                 TryTakeOwnership(it.Target, false);
                                 try
@@ -318,6 +334,8 @@ namespace MetroUninstaller
                                 L("已用 TrustedInstaller 令牌删除文件 " + it.Target);
                                 return true;
                             }
+                            if (Admin.IsAdmin && TryUnbindAsTrustedInstaller(it.Target, false, L))
+                                return true;
                             it.RestartRequired = true;
                             if (it.BestEffort)
                             {
@@ -346,6 +364,7 @@ namespace MetroUninstaller
                         {
                             if (Admin.IsAdmin)
                             {
+                                ProcessTools.KillProcessesUsingPath(it.Target, true, L);
                                 L("目录删除被拒绝，正在接管所有权后重试：" + it.Target);
                                 ClearReadOnly(it.Target);
                                 TryTakeOwnership(it.Target, true);
@@ -362,6 +381,8 @@ namespace MetroUninstaller
                                 L("已用 TrustedInstaller 令牌删除目录 " + it.Target);
                                 return true;
                             }
+                            if (Admin.IsAdmin && TryUnbindAsTrustedInstaller(it.Target, true, L))
+                                return true;
                             int pending = ScheduleDirectoryLeftovers(it.Target);
                             if (pending > 0)
                             {
@@ -491,6 +512,27 @@ namespace MetroUninstaller
             }
             L("缓存目录部分被占用，已跳过剩余 " + failed + " 个文件：" + dir);
             return false;
+        }
+
+        /// <summary>
+        /// 删除仍被占用时，用 TrustedInstaller 令牌把目标改名解绑。
+        /// 旧路径立刻消失，Watchdog 即使还活着也无法按原路径重建；新路径登记重启删除。
+        /// </summary>
+        private static bool TryUnbindAsTrustedInstaller(string path, bool directory, Action<string> L)
+        {
+            string moved = path.TrimEnd('\\') + ".CHESUN_UNBOUND_" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            if (!SystemRunner.RenameAsTrustedInstaller(path, moved)) return false;
+            L("已用 TrustedInstaller 解绑（改名）：" + path + " → " + moved);
+            if (directory)
+            {
+                int scheduled = ScheduleDirectoryLeftovers(moved);
+                L("已登记改名后的目录重启删除，共 " + scheduled + " 项：" + moved);
+            }
+            else if (PendingDelete.Schedule(moved))
+            {
+                L("已登记改名后的文件重启删除：" + moved);
+            }
+            return true;
         }
 
         private static int ScheduleDirectoryLeftovers(string dir)
@@ -688,6 +730,28 @@ namespace MetroUninstaller
         }
 
         /// <summary>服务/注册表先处理，文件次之，目录最后，避免目录把子项提前锁死。</summary>
+        private static int MergeResidue(List<ResidueItem> target, List<ResidueItem> extra)
+        {
+            if (target == null || extra == null) return 0;
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (ResidueItem it in target)
+                seen.Add(ResidueKey(it));
+            int added = 0;
+            foreach (ResidueItem it in extra)
+            {
+                if (it == null) continue;
+                if (!seen.Add(ResidueKey(it))) continue;
+                target.Add(it);
+                added++;
+            }
+            return added;
+        }
+
+        private static string ResidueKey(ResidueItem it)
+        {
+            return (it.Kind ?? "") + "|" + (it.Target ?? "") + "|" + (it.ValueName ?? "");
+        }
+
         private static List<ResidueItem> OrderItems(List<ResidueItem> items)
         {
             List<ResidueItem> first = new List<ResidueItem>();
@@ -816,7 +880,25 @@ namespace MetroUninstaller
             }
             else
             {
-                res = Executor.Run(exe, args, timeoutSec * 1000, null);
+                // 静默卸载统一走 SYSTEM 计划任务，避免卸载器用当前用户令牌
+                // 留下“管理员能删、SYSTEM 不能删”的半截残留。
+                L("静默卸载：以 SYSTEM 计划任务运行卸载命令…");
+                string sysOut = "";
+                bool sysOk = false;
+                try { sysOk = SystemRunner.Run("\"" + exe + "\" " + args, timeoutSec * 1000, out sysOut); }
+                catch (Exception ex) { L("SYSTEM 卸载启动异常：" + ex.Message); }
+                if (sysOk)
+                {
+                    L("SYSTEM 卸载命令已完成。" + (sysOut.Length > 0 ? "输出：" + sysOut : ""));
+                    res = new ExecResult();
+                    res.Started = true;
+                    res.ExitCode = 0;
+                }
+                else
+                {
+                    L("SYSTEM 卸载未完成，回退到管理员令牌执行一次…");
+                    res = Executor.Run(exe, args, timeoutSec * 1000, null);
+                }
             }
 
             if (!res.Started)

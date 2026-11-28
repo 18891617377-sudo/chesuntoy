@@ -23,6 +23,7 @@ namespace MetroUninstaller
         private SidePanel _detail;
         private List<AppRow> _rows = new List<AppRow>();
         private InstalledApp _selected;
+        private InstalledApp _lastCleanApp;
         private List<ResidueItem> _items;
         private List<DriverInfo> _matched;
         private bool _busy;
@@ -178,6 +179,16 @@ namespace MetroUninstaller
                     ar.Row.Chip = "系统组件";
                     ar.Row.ChipColor = Theme.Slate;
                 }
+                else if (app.SuspicionScore >= 30)
+                {
+                    ar.Row.Chip = "疑似流氓";
+                    ar.Row.ChipColor = Theme.Red;
+                }
+                else if (app.Orphan)
+                {
+                    ar.Row.Chip = "孤立项";
+                    ar.Row.ChipColor = Theme.Orange;
+                }
                 ar.Row.Click += delegate (object s, EventArgs e) { SelectApp(ar); };
                 _list.Controls.Add(ar.Row);
                 _rows.Add(ar);
@@ -196,7 +207,9 @@ namespace MetroUninstaller
             string ver = app.Version.Length > 0 ? app.Version : "版本未知";
             string date = app.InstallDate.Length > 0 ? "安装于 " + Ui.FormatDate(app.InstallDate) : "安装日期未知";
             return (app.SystemComponent ? "系统组件  ·  " : "") + pub + "  ·  " + ver + "  ·  " + date +
-                (app.InstallLocation.Length > 0 ? "  ·  " + app.InstallLocation : "");
+                (app.InstallLocation.Length > 0 ? "  ·  " + app.InstallLocation : "") +
+                (app.Orphan ? "  ·  卸载器缺失（孤立项，可直接残留清理）" : "") +
+                (app.SuspicionScore >= 30 && app.SuspicionEvidence.Length > 0 ? "  ·  " + app.SuspicionEvidence : "");
         }
 
         private void ApplyFilter()
@@ -698,19 +711,33 @@ namespace MetroUninstaller
         private void StartPipeline(InstalledApp app, List<ResidueItem> items, List<DriverInfo> drivers, bool runUninstaller)
         {
             _busy = true;
+            _lastCleanApp = app;
             UpdateButtons();
             Overlay busy = NewBusy("正在一键清理", app.Name + " · 请勿关闭窗口");
-            if (runUninstaller) busy.Items.Add("流程：终止进程 → 卸载主程序 → 备份 → 清理残留 → 清理驱动 → 报告");
+            if (runUninstaller) busy.Items.Add("流程：终止进程 → 预生成 WDAC 哈希策略 → 卸载主程序 → 备份 → 清理残留 → 清理驱动 → 报告");
             else busy.Items.Add("流程：备份 → 清理残留与驱动 → 报告（跳过主程序卸载）");
 
             Thread t = new Thread(delegate ()
             {
                 CleanReport report = null;
                 string error = "";
+                string wdacDir = "";
+                if (app != null)
+                {
+                    try
+                    {
+                        string wdacErr;
+                        wdacDir = WdacBlocker.Prepare(app, out wdacErr);
+                        AppendLog(busy, wdacDir.Length > 0 ? "已预生成 WDAC Deny 策略，等待卸载完成后询问是否部署。"
+                            : "WDAC 预生成跳过：" + wdacErr);
+                    }
+                    catch (Exception ex) { AppendLog(busy, "WDAC 预生成异常：" + ex.Message); }
+                }
                 try
                 {
                     report = UninstallPipeline.Run(app, items, drivers, runUninstaller,
                         delegate (string m) { AppendLog(busy, m); });
+                    if (report != null) report.WdacPolicyDir = wdacDir;
                 }
                 catch (Exception ex) { error = ex.Message; AppendLog(busy, "错误：" + ex.Message); }
 
@@ -755,12 +782,47 @@ namespace MetroUninstaller
                 : (report.Success ? "清理完成" : "清理结束（存在失败项）");
             ov.Subtitle = report.AppName + " · " + report.Finished.ToString("HH:mm:ss");
             ov.Items = lines;
-            ov.PrimaryText = "打开报告";
+            ov.PrimaryText = report.Success ? "永久 WDAC 拉黑" : "打开报告";
             ov.SecondaryText = "关闭";
             ov.Primary += delegate
             {
                 CloseOverlay(ov);
-                MainForm.OpenPath(report.ReportPath);
+                if (report.Success) ShowWdacDecision(_lastCleanApp, report);
+                else MainForm.OpenPath(report.ReportPath);
+            };
+            ov.Secondary += delegate { CloseOverlay(ov); };
+            ov.Attach(this);
+        }
+
+        /// <summary>卸载完成后询问是否把该应用主程序哈希加入 WDAC 拒绝策略。</summary>
+        private void ShowWdacDecision(InstalledApp app, CleanReport report)
+        {
+            if (app == null || string.IsNullOrEmpty(report.WdacPolicyDir))
+            {
+                ShowMessage("WDAC 不可用", "没有预生成 WDAC 策略（可能找不到主程序 exe）。可到“WDAC 策略救援”页手工生成或清理策略。");
+                return;
+            }
+            Overlay ov = new Overlay();
+            ov.Title = "永久拉黑这个应用？";
+            ov.Subtitle = "WDAC 按文件哈希拒绝，重启后生效";
+            ov.Items = new List<string>
+            {
+                "应用：" + app.Name,
+                "策略目录：" + report.WdacPolicyDir,
+                "规则：只拒绝该主程序哈希，不影响其他程序。",
+                "部署到 Active 后需要重启；以后同名文件再次出现也无法运行。",
+                "如果这是误判，可到“WDAC 策略救援”页恢复最近备份。"
+            };
+            ov.PrimaryText = "是，部署 WDAC";
+            ov.Danger = true;
+            ov.SecondaryText = "否，只保留策略文件";
+            ov.Primary += delegate
+            {
+                CloseOverlay(ov);
+                bool ok = WdacBlocker.Deploy(report.WdacPolicyDir, delegate (string m) { Log.Info(m); });
+                ShowMessage(ok ? "WDAC 已部署" : "WDAC 部署失败",
+                    ok ? "策略已写入 Active，重启后该哈希无法运行。\n恢复入口：WDAC 策略救援 → 恢复最近备份。"
+                       : "部署失败，详见日志；策略文件仍保留在：\n" + report.WdacPolicyDir);
             };
             ov.Secondary += delegate { CloseOverlay(ov); };
             ov.Attach(this);

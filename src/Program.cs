@@ -26,6 +26,20 @@ namespace MetroUninstaller
                 return;
             }
 
+            // 无界面流氓扫描自检：只读，不删除，供本机/沙盒验证“能不能扫出来”。
+            if (args != null && args.Length > 0 && args[0].Equals("--junk-scan", StringComparison.OrdinalIgnoreCase))
+            {
+                RunJunkScan(args);
+                return;
+            }
+
+            // 暴力清除计划预览：只构建计划并写报告，不执行任何删除。
+            if (args != null && args.Length > 0 && args[0].Equals("--brutal-plan", StringComparison.OrdinalIgnoreCase))
+            {
+                RunBrutalPlan(args);
+                return;
+            }
+
             // 驱动强制删除、SYSTEM 接管都需要管理员；启动时直接申请提权
             if (!Admin.IsAdmin) Admin.RelaunchElevated();
 
@@ -125,6 +139,86 @@ namespace MetroUninstaller
                 sb.AppendLine("自检异常：" + ex);
             }
 
+            try
+            {
+                string dir = Path.GetDirectoryName(outPath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(outPath, sb.ToString(), new UTF8Encoding(true));
+            }
+            catch { }
+        }
+
+        private static void RunJunkScan(string[] args)
+        {
+            string outPath = args.Length > 1 && args[1].Trim().Length > 0
+                ? args[1].Trim()
+                : Path.Combine(AppPaths.Root, "junk-scan.txt");
+            StringBuilder sb = new StringBuilder();
+            try
+            {
+                AppPaths.EnsureDirs();
+                Config.Load();
+                sb.AppendLine("CHESUN Uninstaller · 流氓软件持久化扫描自检");
+                sb.AppendLine("时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                sb.AppendLine("管理员：" + (Admin.IsAdmin ? "是" : "否"));
+                sb.AppendLine("数据库：" + PupDatabase.FilePath);
+                sb.AppendLine();
+                List<InstalledApp> apps = SoftwareInventory.Load(null);
+                List<JunkItem> items = PersistenceScanner.Scan(apps, delegate (string m) { sb.AppendLine("  · " + m); });
+                sb.AppendLine("命中：" + items.Count + " 项");
+                foreach (JunkItem it in items)
+                {
+                    sb.AppendLine();
+                    sb.AppendLine("[" + it.Category + "] " + it.Name);
+                    sb.AppendLine("  风险：" + it.RiskText + "  签名：" + it.SignatureText);
+                    sb.AppendLine("  路径：" + it.Path);
+                    sb.AppendLine("  命令：" + it.CommandLine);
+                    sb.AppendLine("  来源：" + it.Source);
+                    sb.AppendLine("  证据：" + it.Evidence);
+                    sb.AppendLine("  动作：" + it.CleanupKind + " → " + it.Target +
+                        (it.ValueName.Length > 0 ? " → " + it.ValueName : ""));
+                }
+            }
+            catch (Exception ex) { sb.AppendLine("扫描异常：" + ex); }
+            WriteTextFile(outPath, sb);
+        }
+
+        private static void RunBrutalPlan(string[] args)
+        {
+            string outPath = args.Length > 1 && args[1].Trim().Length > 0
+                ? args[1].Trim()
+                : Path.Combine(AppPaths.Root, "brutal-plan.txt");
+            StringBuilder sb = new StringBuilder();
+            try
+            {
+                AppPaths.EnsureDirs();
+                Config.Load();
+                sb.AppendLine("CHESUN Uninstaller · 暴力清除计划预览（只读，不执行）");
+                sb.AppendLine("时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                sb.AppendLine();
+                List<InstalledApp> apps = SoftwareInventory.Load(null);
+                List<JunkItem> items = PersistenceScanner.Scan(apps, null);
+                BrutalPlan plan = BrutalCleaner.Build(items, delegate (string m) { sb.AppendLine("  · " + m); });
+                sb.AppendLine(plan.Summary);
+                sb.AppendLine();
+                sb.AppendLine("[文件/目录]");
+                foreach (BrutalTarget t in plan.Files)
+                    sb.AppendLine((t.IsDirectory ? "[D] " : "[F] ") + t.Path + "  — " + t.Reason);
+                sb.AppendLine();
+                sb.AppendLine("[注册表]");
+                foreach (BrutalRegTarget r in plan.Registry)
+                    sb.AppendLine((r.DeleteKey ? "[KEY] " : "[VAL] ") + r.Key +
+                        (r.ValueName.Length > 0 ? " → " + r.ValueName : "") + "  — " + r.Reason);
+                sb.AppendLine();
+                sb.AppendLine("[跳过]");
+                foreach (string s in plan.Skipped) sb.AppendLine(s);
+            }
+            catch (Exception ex) { sb.AppendLine("计划异常：" + ex); }
+            WriteTextFile(outPath, sb);
+        }
+
+        private static void WriteTextFile(string outPath, StringBuilder sb)
+        {
             try
             {
                 string dir = Path.GetDirectoryName(outPath);

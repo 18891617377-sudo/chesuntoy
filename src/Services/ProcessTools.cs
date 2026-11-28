@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Management;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace MetroUninstaller
@@ -201,6 +202,80 @@ namespace MetroUninstaller
             }
             catch { }
             return result;
+        }
+
+        /// <summary>
+        /// 找出正在从指定文件/目录运行的进程。用于卸载前自动解除用户态占用，
+        /// 避免 Watchdog 进程一边占着文件一边把刚删掉的目录重建回来。
+        /// </summary>
+        public static List<KeyValuePair<int, string>> FindProcessesUsingPath(string path, bool directory)
+        {
+            List<KeyValuePair<int, string>> result = new List<KeyValuePair<int, string>>();
+            if (string.IsNullOrEmpty(path)) return result;
+            string full;
+            try { full = Path.GetFullPath(path).TrimEnd('\\'); }
+            catch { full = path.TrimEnd('\\'); }
+
+            try
+            {
+                using (ManagementObjectSearcher s = new ManagementObjectSearcher(
+                    "SELECT ProcessId, Name, ExecutablePath, CommandLine FROM Win32_Process"))
+                using (ManagementObjectCollection rows = s.Get())
+                {
+                    foreach (ManagementObject mo in rows)
+                    {
+                        try
+                        {
+                            int pid = Convert.ToInt32(mo["ProcessId"]);
+                            if (pid == Process.GetCurrentProcess().Id) continue;
+                            string exe = Convert.ToString(mo["ExecutablePath"]);
+                            string cmd = Convert.ToString(mo["CommandLine"]);
+                            string name = Convert.ToString(mo["Name"]);
+                            bool hit = false;
+                            if (exe.Length > 0)
+                            {
+                                string exeFull;
+                                try { exeFull = Path.GetFullPath(exe).TrimEnd('\\'); }
+                                catch { exeFull = exe.TrimEnd('\\'); }
+                                hit = directory
+                                    ? (exeFull.Equals(full, StringComparison.OrdinalIgnoreCase) ||
+                                       exeFull.StartsWith(full + "\\", StringComparison.OrdinalIgnoreCase))
+                                    : exeFull.Equals(full, StringComparison.OrdinalIgnoreCase);
+                            }
+                            if (!hit && cmd.Length > 0)
+                            {
+                                hit = directory
+                                    ? cmd.IndexOf(full + "\\", StringComparison.OrdinalIgnoreCase) >= 0
+                                    : cmd.IndexOf(full, StringComparison.OrdinalIgnoreCase) >= 0;
+                            }
+                            if (hit) result.Add(new KeyValuePair<int, string>(pid, name));
+                        }
+                        catch { }
+                        finally { mo.Dispose(); }
+                    }
+                }
+            }
+            catch { }
+            return result;
+        }
+
+        /// <summary>尝试结束占用目标路径的进程；返回实际结束数量。</summary>
+        public static int KillProcessesUsingPath(string path, bool directory, Action<string> log)
+        {
+            List<KeyValuePair<int, string>> found = FindProcessesUsingPath(path, directory);
+            if (found.Count == 0) return 0;
+            List<ProcessHit> hits = new List<ProcessHit>();
+            foreach (KeyValuePair<int, string> f in found)
+            {
+                ProcessHit h = new ProcessHit();
+                h.Pid = f.Key;
+                h.Name = f.Value;
+                h.Path = path;
+                h.Reason = "占用目标路径";
+                hits.Add(h);
+            }
+            int killed = KillAll(hits, log);
+            return killed;
         }
     }
 }

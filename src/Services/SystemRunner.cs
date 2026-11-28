@@ -252,6 +252,48 @@ namespace MetroUninstaller
             finally { CloseHandle(token); }
         }
 
+        /// <summary>
+        /// 以 TrustedInstaller 令牌把被占用的文件/目录改名解绑。
+        /// 改名后原来的路径不再被 Watchdog 监视，后台进程即使还活着也找不到旧路径；
+        /// 新路径交给重启删除队列处理。只允许非保护路径，避免动到系统目录。
+        /// </summary>
+        public static bool RenameAsTrustedInstaller(string path, string newPath)
+        {
+            if (string.IsNullOrEmpty(path) || string.IsNullOrEmpty(newPath)) return false;
+            if (!Admin.IsAdmin || SafetyGuard.IsProtectedPath(path)) return false;
+            if (!File.Exists(path) && !Directory.Exists(path)) return false;
+            if (!EnableDebugPrivilege()) return false;
+            IntPtr token = OpenTrustedInstallerToken();
+            if (token == IntPtr.Zero) return false;
+            try
+            {
+                if (!ImpersonateLoggedOnUser(token)) return false;
+                try
+                {
+                    bool isDir = Directory.Exists(path);
+                    if (isDir)
+                    {
+                        if (File.Exists(newPath) || Directory.Exists(newPath)) return false;
+                        Directory.Move(path, newPath);
+                    }
+                    else
+                    {
+                        if (File.Exists(newPath) || Directory.Exists(newPath)) return false;
+                        File.SetAttributes(path, FileAttributes.Normal);
+                        File.Move(path, newPath);
+                    }
+                    return !File.Exists(path) && !Directory.Exists(path);
+                }
+                finally { RevertToSelf(); }
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("TrustedInstaller 解绑失败：" + path + " → " + ex.Message);
+                return false;
+            }
+            finally { CloseHandle(token); }
+        }
+
         /// <summary>以 SYSTEM 接管所有权并强制删除文件或目录。</summary>
         public static bool ForceDelete(string path, bool directory)
         {

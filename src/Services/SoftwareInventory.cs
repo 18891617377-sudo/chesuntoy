@@ -138,6 +138,37 @@ namespace MetroUninstaller
                         app.ProductCode = keyName;
 
                     app.Normalized = Normalize(app.Name);
+
+                    app.UninstallerExists = HasUninstaller(app);
+                    app.InstallLocationExists = app.InstallLocation.Length > 0 && Directory.Exists(app.InstallLocation);
+                    bool iconExists = app.DisplayIcon.Length > 0 && File.Exists(app.DisplayIcon);
+                    app.Orphan = !app.UninstallerExists && !app.InstallLocationExists && !iconExists &&
+                        (!string.IsNullOrEmpty(app.UninstallString) || !string.IsNullOrEmpty(app.QuietUninstallString));
+
+                    string sigPath = "";
+                    if (app.DisplayIcon.Length > 0 && File.Exists(app.DisplayIcon)) sigPath = app.DisplayIcon;
+                    else
+                    {
+                        string un = app.QuietUninstallString.Length > 0 ? app.QuietUninstallString : app.UninstallString;
+                        string exe = FirstCommandToken(un);
+                        if (exe.Length > 0 && File.Exists(Environment.ExpandEnvironmentVariables(exe.Trim('"'))) )
+                            sigPath = Environment.ExpandEnvironmentVariables(exe.Trim('"'));
+                    }
+                    if (sigPath.Length > 0)
+                    {
+                        try
+                        {
+                            SignatureInfo sig = SignatureVerifier.Check(sigPath);
+                            if (sig.Signer.Length > 0) app.Signer = sig.Signer;
+                        }
+                        catch { }
+                    }
+
+                    string suspicionEvidence;
+                    int suspicion = PupDatabase.KnownScore(app.Name, app.Publisher,
+                        app.InstallLocation + " " + app.DisplayIcon, app.Signer, out suspicionEvidence);
+                    app.SuspicionScore = suspicion;
+                    app.SuspicionEvidence = suspicionEvidence;
                     return app;
                 }
             }
@@ -221,6 +252,63 @@ namespace MetroUninstaller
             };
             foreach (string n in noise) if (low == n) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Geek / IObit 的“孤立项”判断：UninstallString 指向的卸载器不存在，或只剩一个幽灵卸载项。
+        /// MSI 与 rundll32 视为系统自带卸载宿主，不判孤立。
+        /// </summary>
+        private static bool HasUninstaller(InstalledApp app)
+        {
+            string cmd = "";
+            if (!string.IsNullOrEmpty(app.QuietUninstallString)) cmd = app.QuietUninstallString;
+            else if (!string.IsNullOrEmpty(app.UninstallString)) cmd = app.UninstallString;
+            if (cmd.Length == 0) return false;
+
+            string low = cmd.ToLowerInvariant();
+            if (low.IndexOf("msiexec", StringComparison.Ordinal) >= 0) return true;
+            if (low.IndexOf("rundll32", StringComparison.Ordinal) >= 0) return true;
+
+            string exe = FirstCommandToken(cmd);
+            if (exe.Length == 0) return false;
+            exe = Environment.ExpandEnvironmentVariables(exe.Trim().Trim('"'));
+            if (File.Exists(exe)) return true;
+            if (!Path.IsPathRooted(exe))
+            {
+                string found = FindOnPath(exe);
+                if (found.Length > 0) return true;
+            }
+            return false;
+        }
+
+        private static string FirstCommandToken(string cmd)
+        {
+            string t = (cmd ?? "").Trim();
+            if (t.Length == 0) return "";
+            if (t[0] == '"')
+            {
+                int end = t.IndexOf('"', 1);
+                if (end > 1) return t.Substring(1, end - 1);
+            }
+            int space = t.IndexOf(' ');
+            return space > 0 ? t.Substring(0, space) : t;
+        }
+
+        private static string FindOnPath(string exe)
+        {
+            try
+            {
+                string path = Environment.GetEnvironmentVariable("PATH");
+                if (string.IsNullOrEmpty(path)) return "";
+                foreach (string dir in path.Split(';'))
+                {
+                    if (dir.Trim().Length == 0) continue;
+                    string candidate = Path.Combine(dir.Trim(), exe);
+                    if (File.Exists(candidate)) return candidate;
+                }
+            }
+            catch { }
+            return "";
         }
     }
 }

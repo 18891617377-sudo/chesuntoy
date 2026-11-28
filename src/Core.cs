@@ -16,6 +16,8 @@ namespace MetroUninstaller
         public static readonly string Logs = Path.Combine(Root, "Logs");
         public static readonly string SettingsFile = Path.Combine(Root, "settings.ini");
         public static readonly string WhitelistFile = Path.Combine(Root, "whitelist.txt");
+        public static readonly string PupDatabaseFile = Path.Combine(Root, "pup-blacklist.txt");
+        public static readonly string BlacklistDir = Path.Combine(Root, "Blacklists");
 
         public static void EnsureDirs()
         {
@@ -23,6 +25,7 @@ namespace MetroUninstaller
             Directory.CreateDirectory(Backups);
             Directory.CreateDirectory(Reports);
             Directory.CreateDirectory(Logs);
+            Directory.CreateDirectory(BlacklistDir);
         }
 
         public static string Sanitize(string name)
@@ -154,6 +157,12 @@ namespace MetroUninstaller
         public string Normalized = "";
         public bool SystemComponent;      // Edge / WebView2 / 更新器等 Windows 组件
         public string SystemReason = "";  // 为什么不允许整包删除
+        public int SuspicionScore;        // PUP 启发式评分（0-100）
+        public string SuspicionEvidence = ""; // 命中的签名/目录/名称证据
+        public string Signer = "";         // 主程序/卸载器证书主题，供 SoftCNKiller sign.txt 匹配
+        public bool UninstallerExists = true;
+        public bool InstallLocationExists = true;
+        public bool Orphan;               // 卸载程序缺失 / 安装位置缺失，Geek 风格“孤立项”
 
         public long EstimatedBytes { get { return EstimatedSizeKB > 0 ? EstimatedSizeKB * 1024L : -1; } }
 
@@ -278,6 +287,7 @@ namespace MetroUninstaller
         public string RestorePoint = "";
         public string BackupPath = "";
         public string ReportPath = "";
+        public string WdacPolicyDir = "";
         public List<string> Steps = new List<string>();
         public List<ResidueItem> Items = new List<ResidueItem>();
         public List<DriverInfo> Drivers = new List<DriverInfo>();

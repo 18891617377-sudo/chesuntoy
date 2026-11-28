@@ -1,0 +1,1146 @@
+# SoftCnKiller folder blacklist (public community mirror)
+# Source: https://www.landiannews.com/download/96213.html
+# The list is used as an external keyword list; no code from SoftCnKiller is included.
+
+\123jiasu\	123加速浏览器
+\21Yasuo\	21压缩
+\360bizhi\	360壁纸
+\365SpeedImage\	365速看图
+\55Viewer\	55Viewer
+\66bizhi\	溜溜壁纸（66壁纸）
+\6789GameBox\	6789游戏盒子
+\6789Zip\	6789压缩
+\7654Browser\	7654浏览器
+\AbcInvoice\	一键转图片到文字
+\aibizhi\	爱壁纸
+\AiCiIdiom\	爱词成语接龙
+\AiCoolStdn\	爱酷关机
+\AideClock\	AideClock
+\AiHanYu\	爱汉语
+\AiTu\	爱图
+\AiZip\	AI压缩
+\AllRoundPad\	全能记事本
+\AlphaCut\	AlphaCut
+\AntZip\	蚂蚁压缩
+\ApkMagicEmu\	火蜂精灵模拟器
+\AppInsghtesly\	广告程序下载目录
+\AppleDrawing\	AppleDrawing
+\ApplicationCare\	EyeCare
+\ApplicationHost\	EyeCare组件
+\Avatder\	风行视频加速器
+\BaimaPdf\	白马PDF
+\baitushow\	百图秀
+\BarleyShop\	麦家购物助手
+\bblplayer\	播播乐
+\BDZipper\	布丁压缩
+\BentlyCut\	本特截屏
+\BestZip\	Zip好压缩
+\BetaPic\	贝塔看图
+\BigFishSearch\	大鱼易搜
+\BILINote\	梦蓝记事
+\BirdWallpaper\	小鸟壁纸
+\bizhi\	小鸟壁纸
+\bjienote\	bjienote
+\Blue Eye Master\	蓝光护眼
+\BMWPdf\	BMWPdf
+\browsercrx\	广告程序目录
+\buffaloCalendar\	水牛日历
+\BugPicture\	瓢虫看图
+\ButflyImage\	蝴蝶看图
+\BXAudioConverter\	百讯音频转换器
+\BzySearch\	八爪鱼搜索
+\bzzhushou\	壁纸助手
+\CalfWallpaper\	小象壁纸
+\CAScreenshot\	CA一键截屏
+\Cataclysmic\	Ms-Zip广告目录
+\CETranslate\	小策中英翻译
+\ChanelPicture\	ChanelPicture
+\ChangLianWifi\	畅连wifi
+\CherryBlossoms\	高效搜索广告目录
+\ChromeSE\	安全浏览器
+\Clean Master\	C盘清理大师
+\ClickDesktop\	点点桌面
+\ClitesRecord\	云汐录屏
+\CloudNotePad\	云记事本
+\CloudPlayer\	云窗播放器
+\CloudsToolbar\	云朵工具栏
+\CloudZip\	CloudZip
+\ColorfulPicture\	七彩看图
+\ColorfulWiFi\	七彩wifi
+\ConchPicture\	海螺看图
+\ConchZip\	贝壳压缩
+\ConhZip\	贝壳压缩
+\ConverterModule\	迅读PDF大师
+\CooltaScreen\	CooltaScreen
+\CouponMaster\	优惠大师（鲁大师系列）
+\CubeWallpaper\	魔方壁纸
+\CupBj\	CupBj
+\czNote\	橙子多彩便签
+\CzPolicySvc\	今日看点、热点资讯
+\DandelionWifi\	蒲公英wifi
+\DataRecovery\	易极数据恢复
+\DaydayAlarm\	天天闹钟
+\DaydayAlarmEx\	天天闹钟广告目录
+\DAYdayImage\	DAYdayImage
+\DaYuWallpaper\	大鱼壁纸
+\DBGHelp\	快捷锁屏相关组件
+\dczhushou\	电池助手
+\DDesktopTools\	点点桌面
+\DDPhoto\	多顿看图
+\DelphinWiFi\	海豚wifi
+\Deltalup\	Deltalup
+\DeskMagnifier\	桌面放大镜
+\DidaCale\	滴答日历
+\DiDaWallpaper\	嘀嗒壁纸
+\DiamondCode\	DiamondCode
+\dingpdf\	迅看PDF大师
+\DiorRecord\	DiorRecord
+\DMOPELL\	极速搜索相关组件
+\doctranslate\	doctranslate
+\DolphinWallpaper\	海豚壁纸
+\DouMai\	豆麦笔记
+\Doyo\	逗游游戏盒
+\DsAlarmClock\	定时小闹钟
+\DsGameBox\	袋鼠游戏盒子
+\dsgter\	大数智图PDF阅读器组件目录
+\DsPdfReader\	大数智图PDF阅读器
+\dybook\	dybook
+\EasyBk\	简易记事本
+\EasyCalendar\	EasyCalendar
+\EasyClip\	EasyClip
+\EasycurSrec\	易葫录屏
+\EasyPDF\	EasyPDF
+\EfficientSearch\	高效搜索
+\EideNotepad\	艾德记事本
+\ElephantPDF\	大象PDF
+\ElPDFReader\	大象PDF
+\EMTree\	简易记事本广告目录
+\ENote\	简易记事本
+\ENotepad\	简易记事本组件目录
+\EOcr\	E识别
+\EsayDrawing\	EsayDrawing
+\EtawallSet\	EtawallSet
+\ETPlayer\	ETPlayer
+\ExData\	简易记事本组件目录
+\EXEDOWN\	流氓软件下载目录
+\EyesGuardCn\	Eyes保护师
+\eyesprite\	护眼精灵
+\FastCode\	条码生成器
+\FastOffice\	极简办公
+\fastpdf\	云动PDF
+\Fastpic\	极速看图
+\FastSearch\	快速搜索
+\FastSign\	快速便签
+\faststart\	FastStart
+\FastTranslate\	快速翻译助手
+\FastZip\	快捷压缩
+\FasWiFi\	FastWiFi
+\FeiRar\	飞压
+\FeiSuPDF\	飞速PDF
+\FeiSuZip\	飞速压缩
+\fengchaobizhi\	蜂巢壁纸
+\FHWatermark\	非哗水印
+\FibreFlowerWifi\	麻花wifi
+\FigrhapPDF\	指悦PDF
+\FileAssistor\	FileAssistor
+\filemanager\	文件管理大师
+\filenameth\	文件批量改名
+\FileSearch\	文件搜索
+\FirstbPlayer\	第一佳播放器
+\FishCalendar\	FishCalendar
+\FLManager\	风灵软件管家
+\FlowerShopAssistant\	花购助手
+\flybird\	飞鸟壁纸
+\flyfish\	flyfish
+\flyHorsePdf\	飞马PDF
+\flysvr\	火萤视频桌面组件
+\FordCollect\	FordCollect
+\FoxCode\	快码条码生成器
+\FPTOcr\	FPTOcr
+\FrameTach\	高效搜索相关组件
+\fslocal\	极速搜索广告目录
+\FsZip\	FsZip
+\FtpySer\	未知广告组件
+\FuLiQuan\	福利券
+\FunAcce\	风行视频加速器
+\fypdfr\	简易PDF
+\FYScreenshot\	FYScreenshot
+\FZip\	F-Zip
+\GameBox\	游戏盒子
+\GameDDZ\	哒哒斗地主
+\GamePlatform\	中华游戏大厅
+\GammaTime\	GammaTime
+\GaoSuBrowser\	GaoSuBrowser
+\GeekZip\	极客压缩
+\gifluzhi\	Gif录制
+\GiugeoswlPDF\	集优PDF
+\GoodyScrshot\	古迪截屏
+\greenlight\	绿电日历
+\GreenPomeloClean\	青柚Cleaner
+\GreenPomeloData\	青柚Cleaner
+\GreenZip\	GreenZip
+\GrenShutdn\	格睿关机
+\GSoInput\	极速输入法目录
+\GucciMemo\	古驰记事
+\GxSheelT\	ENote组件
+\HaiNote\	橙子多彩便签
+\HaloDesktop\	海螺桌面
+\HaoKanWallPaper\	好看壁纸
+\HaoKanWp\	好看壁纸
+\HaoKnWallPaper\	好看壁纸
+\haomikt\	好米看图
+\HaoTuKanKan\	好图看看
+\HappinessClock\	幸福时钟
+\HDPic\	HDPic
+\hdwwp\	溜溜壁纸（66壁纸）
+\Heinote\	小黑记事本
+\HermClock\	HermClock
+\HermClockEx\	HermClock广告目录
+\HEUactivation\	推装激活工具
+\hexedit\	HexEdit
+\HFDate\	红枫日历
+\HICalendar\	HI日历
+\HillMagnifier\	小山放大镜
+\HLNote\	瀚立便签
+\HKWallPaper\	好看壁纸
+\hongfeiNotepad\	鸿飞记事本
+\HongMengRL\	鸿蒙日历
+\HotrabCut\	红兔截屏
+\HsbOcr\	HsbOcr
+\HtPlay\	C Player
+\HttpSvrt\	广告程序目录
+\HuayiGifScr\	画伊录屏
+\HuiLeMe\	惠了么助手
+\HuixDraw\	彗星画图
+\HYDictionary\	华育字典
+\HYFastSide\	火萤视频桌面组件
+\hylite\	火萤视频桌面
+\HYNotepad\	好用记事本
+\IBoFang\	IBoFang
+\idesk\	iDesk助手
+\IdouDesk\	爱豆助手
+\iEyePicture\	iEyePicture
+\iguidang\	I归档
+\iHuYan\	爱护眼
+\ikantu\	爱看图
+\ikantu365\	爱看图
+\ILocalPlayer\	ILocalPlayer
+\ILoveImage\	52看图
+\ImageClip\	切图大师
+\IMagnifier\	IMagnifier
+\IMedia\	IMedia
+\InfoNote\	随笔记事本
+\InkImg\	水墨看图
+\iNote\	i-Note
+\iNotePad\	iNotePad
+\iOSRecovery\	易极苹果数据恢复
+\iPDF\	云上PDF
+\iPdfReader\	PDF 查看程序
+\ITextEditor\	ITextEditor
+\itv\	i搜影
+\ixiasou\	爱虾搜
+\izip\	爱压缩（iZip）
+\JaneDrawing\	简笔画
+\JfSearch\	极风搜索
+\JGBYPC\	激光捕鱼广告
+\JianBook\	简易记事本
+\jiankangzhushou\	健康助手
+\JiJianFormwork\	极简办公模板
+\JiJianMuBan\	极简模板
+\JiJianNote\	极简笔记
+\JikePDF2\	即刻PDF
+\JikePDFConverter\	即刻PDF转换器
+\JiKePDFReader\	即刻PDF阅读器
+\JingJianZip\	精简压缩
+\JinSPDFReader\	金速PDF阅读器
+\JiSuSearch\	极速搜索
+\JpgSeeImg\	JPG看图
+\JPPDFConvert\	极品PDF转换器
+\JpPicture\	极品看图王
+\JTWallpaper\	焦糖壁纸
+\JuzipClock\	JuzipClock
+\JzPcMonitor\	桔子电脑监测
+\k52zip\	52好压
+\k52zippdf\	52好压组件目录
+\kangnote\	kangnote
+\kantu365\	365看图
+\KaoZip\	拷压
+\KappaCamera\	卡帕相机
+\KateDrawing\	凯特画图
+\KeepHelp\	简易记事本组件目录
+\kfastpic\	极速看图
+\KindyboomZoom\	惠嗒放大
+\KingMemo\	KingMemo
+\KJCompress\	快洁压缩
+\KJFileLocker\	快捷文件锁
+\kjminipage\	快捷文件锁广告目录
+\kjplug\	快捷文件锁组件
+\kjupgrade\	快捷文件锁组件
+\KKView\	快快看图
+\KoalaWall\	考拉壁纸
+\KooZip\	酷压
+\kplayer\	kplayer
+\KuaisuGameAccelerator\	快速网游加速器
+\KyPicture\	快阅看图王
+\kyqwppdf\	元气PDF阅读器右键菜单
+\kz\	快压
+\LabdaClosure\	LabdaClosure
+\LabdaShut\	LabdaShut
+\LanShanOffice\	蓝山Office
+\LanShanPDF\	蓝山PDF
+\LanShanPDFConverter\	蓝山PDF转换器
+\LanyuInMind\	LanyuInMind
+\laoyouNote\	老友便签
+\LazyWifi\	懒人wifi
+\lds\LDSShellExt\	小鸟壁纸右键菜单
+\LDSGameMaster\	手机模拟大师
+\LdsLite\	白兔硬件精灵
+\LeyouGamebox\	乐游游戏盒
+\LFCalendar\	拉法日历
+\LFCalendar\	拉法日历3
+\LhongNote\	长鸿记事本
+\LifeNote\	LifeNote
+\Lightpdf\	莱特PDF
+\LightPlayer\	光速播放
+\LinkImage\	RNG看图
+\LittleBit\	LittleBit
+\LittlePicture\	迷你看图王
+\Local\finder\	光速搜索
+\Local\minin\	今日热点
+\Local\modelp\	广告程序目录
+\Local\WeiDuan\	游戏微端目录
+\lookeverything\	lookeverything
+\LoveFastSShot\	爱捷截图
+\LucaredShut\	鲁刻关机
+\LunarCale\	LunarCale
+\m_pdfedit\	转转大师PDF编辑器目录
+\MagicToolKit\	MagicToolKit
+\MaiGuangData\	麦光文档
+\MaiGuangOffice\	麦光文档
+\mandoudou\	漫兜兜
+\MasterPDF\	迅读PDF大师
+\MasterPDFData\	迅读PDF大师广告目录
+\McoloPaint\	彩画
+\MelonNote\	西瓜便签
+\meTools\	每图天气
+\MFileMgr\	M-文件管理器
+\mfmminipage\	M-文件管理器广告组件
+\MGsearch\	芒果搜索
+\MGWallpaper\	蘑菇壁纸
+\MiaoRar\	秒压
+\MiaoRar2\	秒压
+\MicroCool\	微酷PDF
+\MicroGame\	游戏微端
+\MicrosofService\	ENote广告程序目录
+\Microsoft\Windows\Templates\	通杀常见的dllhost.exe启动的计划任务广告程序
+\MiniInpaint\	水印微管家
+\MiniNotes\	迷你记事本
+\minizoom\	迷你放大镜
+\Minority\	Ms-Zip广告目录
+\MinsinFmg\	名信文件管理
+\MJImageConverter\	名捷图片转换器
+\MJShop\	麦家购物助手
+\MkCool\	微酷PDF
+\MobileEmuMaster\	手机模拟大师
+\MoMiao\	魔喵壁纸
+\MoMiaoNew\	魔喵壁纸
+\mousemenu\	mousemenu
+\mp3jq\	mp3截取
+\Ms-Zip\	Ms-Zip
+\Mtkantu\	每天看图
+\MusesMusic\	缪斯音乐
+\MYNovel\	香蕉悦读
+\MYPGNotes\	苹果便签
+\NarcissusWiFi\	水仙wifi
+\nationwide\	随笔记事本广告服务目录
+\NestWiFi\	蜂巢Wi-Fi
+\NewExeDown\	流氓软件下载目录
+\NewNotebook\	新记事本
+\NewsMini\	广告程序今日热点
+\newsminin\	广告程序今日热点
+\nguidang\	N归档
+\NiuXiaoQuan\	牛小券
+\NNBJ\	NNBJ
+\NO1Date\	兰博万年历
+\NoteToTo\	NoteToTo
+\Note+\	Note+ plus版
+\OmegaDesk\	米伽桌面
+\OrangeNote\	OrangeNote
+\OrangeZip\	OrangeZip
+\OriginPDFReader\	起点PDF阅读器
+\PandaPDF\	熊猫PDF
+\PandPdf\	熊猫PDF
+\PCDate\	电脑日历
+\PDFConverter\	PDF转换器
+\pdfmaster\	pdf大师阅读器
+\PeaFSearch\	豌豆快搜
+\PGYWifi\	蒲公英wifi
+\PhantomCut\	幻影截屏
+\photoviewer\	ABC看图
+\PhotoYoYo\	PhotoYoYo
+\picovert\	图片格式转换
+\pictool\	图片小帮手
+\PicView\	星星看图
+\PomeloClock\	柚子时钟
+\PPTMoudle\	PPT模板大师
+\PrinterMaster\	打印机大师
+\ptsandf\	PPT模板大师广告
+\Public\Documents\	通杀微信双开各版本
+\PuddingDesktop\	布丁桌面
+\PuddingZip\	布丁压缩
+\qdate\	趣日历
+\QianXingZip\	千行压缩
+\QiaoYa\	巧压
+\QiaoZip\	巧压
+\QiEImage\	企鹅高清看图
+\QiHuaDownTime\	QiHuaDownTime
+\QiKe\	奇客PDF
+\QiKeZip\	奇客压缩
+\QingEZip\	QingEZip
+\QingFengPicture\	青蜂看图
+\QingFengRL\	清风日历
+\QingJiePdf\	轻捷PDF
+\QingYaZip\	轻压压缩
+\QingYunCalendar\	QingYunCalendar
+\QingyunZip\	轻云压缩
+\QkeImage\	企鹅高清看图
+\qkpdf\	qkpdf
+\QMDX\	轻描淡写
+\QNZip\	全能压缩
+\QSPDFReader\	轻速PDF阅读器
+\QuanTxtReader\	记事能手
+\QuickSee\	快看图
+\QuickTimer\	小捷定时关机
+\QuickZip\	便捷压缩
+\QWallpaper\	Q版壁纸
+\QWallpaperEx\	Q版壁纸相关目录
+\QYMediaFormat\	轻映视频转换器
+\QYScreenRecorder\	轻映录屏软件
+\RainbowNote\	彩虹记事软件
+\RainWallpaper\	雨滴壁纸
+\RapidPoetry\	迅学古诗
+\RAVAntivirus\	RAVAntivirus
+\ReadWell\	好好看书
+\redianNote\	热点便签
+\RedrabCut\	红兔截屏
+\regfastsearch\	RegFastSearch
+\RenaTime\	雷诺时钟
+\rightkeymenu\	鼠标右键菜单管理
+\RingNote\	风铃便签
+\RJHZ\	软件盒子
+\RNGImage\	RNG看图
+\RnonWiFi\	小浣熊wifi
+\Roaming\365Data\	365速看图相关目录
+\Roaming\abcpb\	屏保广告
+\Roaming\assembling\	随笔记事本广告目录
+\Roaming\bzzs\	壁纸助手
+\Roaming\cert\	切图大师相关目录
+\Roaming\config\	切图大师相关目录
+\Roaming\Convert\	迅读PDF大师组件
+\Roaming\crx\	锁屏画报目录
+\Roaming\data\	切图大师相关目录
+\Roaming\eliminating\	随笔记事本广告目录
+\Roaming\jishiben\	iNotePad相关目录
+\Roaming\lockscreen\	锁屏画报（360系列）
+\Roaming\lszip\	雷神压缩广告目录
+\Roaming\Microsoft\Protect\	通杀隐藏的广告插件启动项
+\Roaming\micros~1\Protect\	同上，短文件路径
+\Roaming\minblink\	恒星播放器Miniblink.exe
+\Roaming\SHApp\	搜狐影音组件目录
+\Roaming\shuiyin\	图片小帮手组件
+\Roaming\tx\	Roaming目录下的奇客PDF转换器
+\Roaming\update\	大连纵梦更新程序目录
+\SaiTaoTao\	赛淘淘购物助手
+\screenocr\	screenocr
+\ScreenSaver\	快捷锁屏
+\ScrewCode\	螺旋条码
+\SeagullWallpaper\	海鸥壁纸
+\search616\	文件搜索
+\SevenDayBJ\	SevenDayBJ
+\ShadowSaver\	ShadowSaver
+\ShanOcr\	ShanOcr
+\SharkPhoto\	鲨鱼看图
+\ShellWiFi\	贝壳wifi
+\ShinesPlayer\	翔安播放器
+\ShiningZip\	闪压缩
+\ShowmeMusic\	咻咪音乐
+\ShuYuDecimal\	数语进制转换
+\SigmaNote\	西马便签
+\SigmaRec\	西玛录屏
+\SiHaiClock\	四海世界时钟
+\SimpleBook\	简易记事本
+\SimpleNotepad\	简单记事本
+\SimpleZip\	简压缩
+\SizeAssistant\	小美尺码
+\SkyPicture\	星空看图
+\smallerpdf\	smallerpdf
+\SmallTreePDF\	小树PDF
+\SmallTreesPDF\	小树PDF
+\SMAppManage\	SMAppManage
+\SmartCloudInput\	智能云输入法
+\SmartInput\	智能云输入法
+\SmartLook\	万象预览
+\SmartWBInput\	智能云五笔
+\SnowCalendar\	小雪日历
+\SnowFalling\	SnowFalling
+\SoftMgr_2345\	2345软件管家
+\SogouSoftware\	搜狗下载器
+\speedImage\	RNG看图
+\speedpdf\	speedpdf
+\SpOpen\	windows_简单天气
+\SPWY\	视频无忧
+\SSLocal\	快捷锁屏广告目录
+\SssKeyboard\	虽随水键盘练习
+\StarCloudZip\	星云压缩
+\StarPlayer\	StarPlayer
+\StarWifi\	StarWifi
+\StellarPlayer\	恒星播放器
+\SuGouShop\	速购助手
+\SuiShouJi\	随手记、随身记
+\SuiXinNote\	随心笔记
+\SunnyDay\	晴天日历
+\SuperX\	极客大师
+\SwanNote\	天鹅便签
+\SWebDrive\	高效搜索相关组件
+\SWebHelp\	极速搜索相关组件
+\SwiftImage\	蜂鸟看图
+\SwiftImg\	蜂鸟看图
+\swunzip\	糖果解压
+\sysoptasst\	金牌电脑管家
+\TabXExplorer\	TabX Explorer
+\TaoBook\	简单记事本
+\TaoShopAssistant\	淘购助手
+\TaotaoPic\	淘淘看图
+\TaskBarSearch\	2345搜索工具栏
+\TaskBarWeather\	2345天气工具栏
+\taskdone\	任务完成助手
+\TatPuzzle\	TatPuzzle
+\TaxOcr\	ADaiPictureToText
+\temp\	通杀临时目录启动项
+\timecalendar\	时光日历
+\TimulingClock\	蒂牧时钟
+\tinybird\	小鸟壁纸
+\TinyGame\	游戏微端
+\TkPdfViewer\	糖块PDF阅读器
+\TodayStar\	今日星运
+\Tools_Plus\	清理优化工具
+\TSBrowser\	极速浏览器
+\TTnote\	蓝梦记事
+\TuJiTV\	兔几直播
+\TutuAudioer\	图图音乐播放器
+\TutuEditor\	图图文本编辑器
+\TutuPlayer\	图图播放器
+\UFilesExplorer\	UFiles资源管理器
+\uninstallmaster\	软件管家
+\vdesk\	小薇桌面
+\VioletlokPic\	堇色看图
+\visionmanagersoft\	视力管家
+\vitalwallpaper\	元气壁纸
+\wADaiPictureToText\	ADaiPictureToText
+\WangYunNote\	网云笔记
+\WanMeiSeeImage\	完美看图
+\WanMeiZip\	完美压缩
+\WanNengInput\	万能输入法
+\WanNengSoftManager\	万能软件管家
+\WanNengZip\	万能压缩
+\WanPicture\	万能看图王
+\WBService\	简易记事本广告目录
+\wdbook\	wdbook
+\WdGame\	网页游戏微端
+\weiku\	微酷PDF
+\WellHost\	好好看书组件
+\WIFIInspector\	洋葱wifi
+\WindowMergecy\	高效搜索组件
+\WindZip\	WindZip
+\WinInsignty\	广告程序下载目录
+\winManager\	WindSoul软件管家
+\winmaster\	优化大师
+\winrzip\	WinRZIP
+\WMSeeImg\	完美看图
+\WnPDFReader\	万能PDF阅读器
+\WnRecovery\	万能恢复大师
+\WoodpeckerCode\	啄木鸟条码生成器
+\WordHelper\	词组助手
+\WorthyShop\	值购助手
+\WPengine\	火萤视频桌面
+\WxOpen\	微信多开盒
+\wzip\	Win压缩
+\XBDate\	小白日历
+\xbpic\	小白看图
+\XiangCaoWifi\	香草wifi
+\XiaoBeiMoney\	小贝金额转换
+\XiaoFeiWords\	小飞字数统计
+\XiaoMaPDF\	飞马PDF阅读器
+\XiaoMiNote\	小秘便签
+\XiaoNote\	XiaoNote
+\XiaoXiaoNotepad\	小小记事本
+\xiaoyu\	小鱼便签
+\XiaoYuNotepad\	小雨记事本
+\ximalaya\	喜马拉雅
+\XiMusic\	XiMusic
+\XingRecord\	星之录屏
+\xinnote\	小新记事本
+\XinSuZip\	新速压缩
+\XKCalendar\	星空日历
+\XKPhonePlace\	迅看归属地查询
+\XQCalendar\	心晴日历
+\XraOfficeTable\	礼拜一办公
+\XsPicture\	星速看图王
+\XSUPDFReader\	XSUPDFReader
+\xunpdf\	迅看PDF大师
+\XunZip\	迅压
+\xxpic\	星星看图
+\xxrl\	小熊日历
+\xxtt\	小讯头条
+\XYRadish\	萝卜截图
+\XYZSudoku\	XYZSudoku
+\XZWallpaper\	袖珍壁纸
+\YDate\	悦日历
+\YENote\	优易贴
+\yibook\	简易记事本
+\YiDeRelative\	易得亲戚计算器
+\YiFastView\	易捷看图
+\YiiMiZip\	一米压缩
+\Yingyan\	鹰眼看图
+\YinNote\	橙子多彩便签
+\YizeCamera\	伊泽相机
+\YouJianDaShi\	右键管家
+\youwohz\	游窝盒子
+\YouXiangWiFi\	优享wifi
+\yscqGame\	游戏微端
+\YunMiniInfo\	云记事本广告组件
+\YunTXT\	云记事本
+\YxhGamebox\	即刻玩游戏盒
+\YZBiZhi\	柚子壁纸
+\YZWallpaper\	柚子壁纸
+\ZdShut\	准点关机
+\ZeroZip\	零压
+\ZheGouZhuShou\	折购助手
+\zhengdbb\	整点播报
+\ZHGameBox\	中华网游戏盒
+\ZhongHuaPdf\	中华PDF阅读器
+\ZhongXiangWiFi\	众享免费wifi
+\ZHPDFReader\	中华PDF阅读器
+\zhuomianrili\	桌面日历
+\ZhuoMiClicks\	ZhuoMiClicks
+\ZHWorkKit\	中华办公模板
+\ZManager\	宙斯文件管理器
+\ZmartFileMg\	ZmartFileMg
+\zmassist\	广告程序目录
+\zmNotepad\	纵梦记事本
+\ZPDFEdit\	转转大师PDF编辑器
+\zShut\	Juzip定时关机
+\ZuiJieZip\	ZuiJieZip
+\ZZDS\	转转大师PDF转Word
+\定时任务大师\	定时任务大师
+\简单记事本\	简单记事本
+\鲸彩壁纸\	鲸彩壁纸
+\快快压缩\	快快压缩
+\快压\	快压
+\雷神压缩\	雷神压缩
+\文件加密大师\	文件加密大师
+\智效严选\	智效严选
+\123coco\
+\123压缩\
+\123zip\
+\7zip\
+\7zipdata\
+\ADBlockMaster\
+\AetherShut\
+\AI Cooling\
+\AI Process Optimization\
+\AI_DupFileClean\
+\AIChat\
+\AICleaner\
+\AICoupona\
+\AICreate\
+\AIDesk\
+\AiFreeUp\
+\AIHuisheng\
+\AIHuisuan\
+\AiImgTools\
+\AIModelDeploy\
+\AIOffice\
+\AISavemall\
+\aishanghuabao\
+\AIShopjoy\
+\AISmartClean\
+\AISweep\
+\AIWrite\
+\AIZDesk\
+\AndSubSys\
+\AndSubSysHall\
+\Anything\
+\AnyWhere\
+\artwallpaper\
+\AssocGuard\
+\AutoRecycle\
+\Bandzip\
+\BankCode\
+\BaoZip\
+\BatchRenamer\
+\BBSee\
+\BearScreenShot\
+\BestGuard\
+\BigFishInvoice\
+\BinKeeper\
+\BiscuitZip\
+\biz_center\
+\BKafscr\
+\BKcth\
+\BKPDF\
+\BKPDFReader\
+\BlissCalendar\
+\BlockMaster\
+\BlockMasterpAth\
+\BlueDoveUnist\
+\BlueDoveUnistData\
+\Bluewhale\
+\BoxCode\
+\ByteLocker\
+\CadKantuWang\
+\CADkantu\
+\CAD看图\
+\CadViewerVE\
+\CameraOla\
+\CapableWin\
+\CatehelaPdf\
+\CClean\
+\CCMouse\
+\cedone\
+\CeUpdate\
+\CExpandExpert\
+\changewpshell\
+\CipherLock\
+\CleanCut\
+\ClearManage\
+\ClearManagepAth\
+\CloudShield\
+\CoconutTreeInvoice\
+\ColorNote\
+\ColorXEditor\
+\CompressAll\
+\computerz_pdfdata\
+\connectr0\
+\CoolRAR\
+\CPanx_360\
+\CPU AI Monitor\
+\CReduce\
+\CryptoVeil\
+\CSChrm\
+\CursorZoom\
+\CusDeepSeek\
+\CutMaster\
+\CyberShield\
+\DaLiFileShred\
+\DataLock\
+\Deep Uninstaller\
+\DeepAICleaner\
+\Defragger\
+\DelMenu\
+\deskright\
+\dhpingbao\
+\DiskRecycle\
+\DllFixer\
+\DLLRepairOfficial\
+\DllRepairTools\
+\DllSupplement\
+\DocumaKing\
+\dolphinpaper\
+\DotPlayer\
+\driverpicks\
+\DsLocalDeploy\
+\DupsClean\
+\DustAway\
+\EasyClean\
+\EasyHider\
+\EasyHiderCrate\
+\EasyHiderData\
+\EasyView\
+\EchoFindSearch\
+\EleDriverMaster\
+\ElementViewer\
+\EyesHelper\
+\FaceClock\
+\FastPaper\
+\fastpdf_sogou\
+\Fastshot\
+\FBCCleaner\
+\FenBiClass\
+\FffMemoryTrain\
+\FileFort\
+\filekey\
+\FileInspector\
+\FileRecycle\
+\FileRescue\
+\FileZhuoYi\
+\FishingJoy\
+\FliTik\
+\FolderGlance\
+\FolderPreView\
+\FoldView\
+\FrewodPlayer\
+\FWStorage\
+\FyStore\
+\GameAssistant\
+\GamingBlast\
+\GamingFlow\
+\GamingHub\
+\GamingSquare\
+\GamingVerse\
+\GhostConvert\
+\Giftools\
+\GoClean\
+\GoodmoodCode\
+\GoodZip\
+\GptChrome\
+\GPU Optimization\
+\GrainsEditor\
+\GrassCode\
+\GreenSoftware\
+\HaloDeskPets\
+\HaloWallPaper\
+\HaoKan\
+\HappyPicture\
+\HeraclesPdf\
+\HiInput\
+\HologramCap\
+\HoverZoom\
+\HStore\
+\HuanYmage\
+\IFreeEyeCare\
+\Imagine\
+\InpaintMAX\
+\InstantView\
+\iSearch\
+\JianDesk\
+\jianpian\
+\jianpianhelp\
+\JianSuZip\
+\jiebangbang\
+\jinglingwp\
+\jwclient\
+\JXFileEncry\
+\JZWinZip\
+\kaixinhuabao\
+\KaKaPDF\
+\kdiskmgr_sogou\
+\KeepSpace\
+\kfastpic_sogou\
+\KryptonMusic\
+\kwallpaper_sogou\
+\KXAdBlocker\
+\kzip_sogou\
+\LanShanZip\
+\LargeFileClean\
+\LdsBrowserGuard\
+\LdsBsodRepair\
+\LdsCClean\
+\LdsDefrag\
+\LdsDllRepair\
+\LdsDuplicateFileClean\
+\LdsFormatConversion\
+\LdsMultiWechatA\
+\LdsOmniZip\
+\LdsSurfAssistant\
+\LdsSurfButler\
+\LdsSysClean\
+\LeafAttrVie\
+\LemonPic\
+\lemonz\
+\LevinBoot\
+\LFCalendar3\
+\LhpBrowserAssistant\
+\LhpBrowserProtect\
+\LhpGuardianHome\
+\LhpHomepageAssistant\
+\LhpLionProtect\
+\LhpMaxProtect\
+\LhpNetProtect\
+\LhpNetSentinel\
+\LhpPandaProtect\
+\LhpProtectTab\
+\LhpSafeSurf\
+\LhpSafeView\
+\LhpShieldBrowser\
+\LhpTigerProtect\
+\LhpWebFence\
+\LhpWebFortify\
+\LightingView\
+\lightregulate\
+\littlemark\
+\Local\rauto\
+\Local\reserve\
+\Local\SoftMgr\
+\Local\sord\
+\Local\Tips\
+\Local\Unity3DCorp\
+\Local\wks\
+\LockBox\
+\LockerX\
+\LookCode\
+\LuckyCalendar\
+\LuDaShi\
+\MagicPen\
+\MagMaster\
+\MangoZip\
+\MasterWallpaper\
+\MCWinMailAll\
+\Mem Optimization Pro\
+\MemReduce\
+\MGameBox\
+\MicroFile\
+\MicrosoftydOffice\
+\Minimalism\
+\MLPrivacy\
+\MonitorPro\
+\MosInspector\
+\MouseLens\
+\MultiTabExplorer\
+\MultiWeChat\
+\MxpSuperSearch\
+\MyWebBook\
+\NameForge\
+\NanoVault\
+\netpower_huabao\
+\NetPowerZip\
+\NetPowerZipBingTwo\
+\NStore\
+\NullCipher\
+\OctopusInput\
+\OfficeAddinZhix\
+\OfficeAidDesktop\
+\OKTool\
+\OmniImage\
+\omnizip\
+\OneLocker\
+\OpenClawWithLds\
+\OrahMpedia\
+\PageProtect\
+\PC Optimizer\
+\pc_update_helper\
+\pc_update_notify\
+\PCjiami\
+\PcOptManager\
+\PeanutCleanData\
+\PeanutClean\
+\PetalEyeCare\
+\PetBuddy\
+\PicSnapX\
+\Pixelvue\
+\PowerCode\
+\PowerFileOpen\
+\PremiumPCDoctor\
+\PrinterHelper\
+\PrivacyGuard+\
+\PrivaLock\
+\Program Files\Calendar\
+\Program Files (x86)\Calendar\
+\Program Files\Cleanup\
+\Program Files (x86)\Cleanup\
+\Program Files\Compress\
+\Program Files\DllFix\
+\Program Files (x86)\DllFix\
+\Program Files\DXRepair\
+\Program Files (x86)\DXRepair\
+\Program Files\Editor\
+\Program Files (x86)\Editor\
+\Program Files \Loaf\
+\Program Files (x86)\Loaf\
+\Program Files \SoftMgr\
+\Program Files (x86)\SoftMgr\
+\Program Files \zipfile\
+\Program Files (x86)\zipfile\
+\ProgramData\host\
+\Programs\Wallpaper\
+\PrompotRecord\
+\ProZip\
+\pushgame_space\
+\QNWallpaper\
+\QuanNotePad\
+\QuickClipPro\
+\QuickFolder\
+\RARdecompression\
+\RecordMaster\
+\RecoverBin\
+\RecyClean\
+\RecycleAssistant\
+\RecycleManager\
+\RecyMaster\
+\RecyPurger\
+\RenameFlow\
+\RenamePro\
+\RenameUtility\
+\ReturnBin\
+\Roaming\7zipdata\
+\Roaming\Bwei\
+\Roaming\DataVault\
+\Roaming\dt\
+\Roaming\ec\
+\Roaming\fbwp\
+\Roaming\lb\
+\Roaming\lds\
+\Roaming\lt\
+\Roaming\mn\
+\Roaming\pctask\
+\Roaming\s7z\
+\Roaming\SafeKey\
+\Roaming\SAS\
+\Roaming\tray\
+\Roaming\Wallpaper\
+\Roaming\yystask\
+\RocketCode\
+\RomeClock\
+\SafeBrowser\
+\SafeSpace\
+\SecretCipher\
+\SecureBox\
+\SecureVault\
+\SettingAssistant\
+\ShakeZoom\
+\ShieldDocs\
+\SigoalPlayer\
+\SkyCompress\
+\SmartChat\
+\SmartLock\
+\SmartRecycle\
+\SmartWriter\
+\SoftwareBox\
+\Software Permission Manage\
+\SophPicture\
+\SpeedonPdf\
+\sqzip\
+\StarNote\
+\StartMenuPro\
+\Steamalypc\
+\StormPlayer\
+\SuperApp\
+\SuperBookmark\
+\SuperClip\
+\SuperRecycle\
+\SurfGuard\
+\Swiftlock\
+\Sys Boost\
+\SysCeo\
+\SysCleaner\
+\SysMate\
+\SysoptExpert\
+\TabAssistant\
+\TabFlow\
+\TankCshot\
+\TarInspector\
+\TarotMedia\
+\TarotShut\
+\TaskbarAcrylic\
+\TaskbarFX\
+\TidyBin\
+\tmgsoft\
+\ToBrowser\
+\ToImage\
+\tomatoposter\
+\traffmonetizer\
+\TraGameFlash\
+\TraGameScout\
+\TraGameSparkle\
+\TraGameVault\
+\TraPlayFinder\
+\TraPlayWave\
+\TraPlayZone\
+\TraQuickPlay\
+\TrashRecover\
+\TraSpeedGame\
+\TutuCamera\
+\Ultra Shredder\
+\Ultra Uninstaller\
+\UltraShred\
+\UniZip\
+\unzip\
+\Users\Public\AccountPictures\
+\Users\Public\Documents\
+\Users\Public\Downloads\
+\Users\Public\Music\
+\Users\Public\Pictures\
+\Users\Public\Videos\
+\VacuBin\
+\VaultCore\
+\Vaultify\
+\VaultSeal\
+\VigourPet\
+\VolcaManager\
+\WeChatClean\
+\WhaleClean\
+\WhaleCpan\
+\WhaleMemory\
+\WhiteGullTool\
+\WinAssist\
+\WinAuthority\
+\WinBoost\
+\WinClean\
+\WinCleanApp\
+\WinCleanAppData\
+\wincompress\
+\wincompress360\
+\WindowsZip\
+\WinEase\
+\WinOpt Assistant\
+\winoptimize\
+\winoptimizer\
+\WinQuick\
+\WinR\
+\WinR360\
+\WinRiLi\
+\WinSpeed\
+\WinSystemTool\
+\winToolBox\
+\wintrar\
+\WinUnzip\
+\winziper\
+\wisdom\
+\WishSShot\
+\WMeiPlayer\
+\WonderfulAppAdsDrainage\
+\WXClean\
+\XDCadViewer\
+\XDDriver\
+\XDExtend\
+\XDFormatFactory\
+\XDImageShow\
+\XDImageShow360\
+\XDUninstaller\
+\XDZipApp\
+\XDZipAppData\
+\XHWanNian\
+\xiaogz\
+\xiaowucalendar\
+\xiaowuhealthscreen\
+\XingaGameBox\
+\XNewLook\
+\XPDF\
+\xunduwin11\
+\Yasuozip360\
+\YdPDF\
+\yinlibizhi\
+\YKQQClean\
+\YqdWxClean\
+\YSAudioConvert\
+\YunDianJi\
+\YunGameBox\
+\YunTab\
+\ZhiNengPYInput\
+\zhinengqingli\
+\ZhiNengZip\
+\ZipGo\
+\Zipjieyasuo\
+\Zipjieyasuobiaozhunban\
+\zlpaper\
+\zmrepair\
+\zsoftmgr\
+\ZXStoreX\
+\ZXStore\
+\ZxVxTidy\
+\贝壳PDF阅读器\
+\打印机驱动助手\
+\幂果C盘清理大师\
+\全能王Pot播放器\
+\全能王C盘清理大师\
+\智星软件市场\

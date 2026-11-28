@@ -3,9 +3,12 @@
 Windows 8 Modern UI（Metro 磁贴）风格的深度卸载工具。核心是两件事：把普通软件的**全量残留**清干净，同时只移除**明确归属于目标软件**的内核驱动，系统原生 / WHQL / 其他软件驱动一律锁定。
 
 - 语言 / 技术栈：C#（.NET Framework 4.8）+ WinForms 自绘 Metro 控件，无第三方依赖
-- 编译产物：`CHESUNUninstaller.exe`（单文件，约 168 KB）
+- 编译产物：`CHESUNUninstaller.exe`（单文件）
 - 编译状态：**通过，0 错误 0 警告**
-- 真机运行状态：**已在 Windows Sandbox 内启动并验证界面与扫描流程**（宿主因 WDAC 策略拦截未签名 exe，详见第 5 节）
+- 真机运行状态：宿主因 WDAC 策略拦截未签名 exe；沙盒内可运行（详见第 5 节）
+- **v1.6.0 新增**：全局持久化扫描（启动项/服务/驱动/计划任务/右键菜单/文件关联/输入法/浏览器扩展）、可编辑 PUP 规则库、普通静默卸载以 SYSTEM 运行、暴力清除模式（警告 + 预览 + 二次确认 + 还原点/备份）
+- **v1.7.0 新增**：独立「流氓清理」页（已知名单 → 卸载 + 深度回扫，强度介于普通卸载与暴力清除之间）；Geek/IObit 风格卸载后二次扫描、孤立卸载项、`Program Files` 同目录残留、`App Paths` / 幽灵 `Uninstall` 反查；接入 SoftCNKiller `folder.txt` 外置名单（现合并为 1146 个目录关键词）与 `name.txt / publisher.txt` 兼容目录；签名关键词改用 Malware-Patch MIT 证书库。
+- **v1.8.0 新增**：启动项管理（全量 Run/服务/驱动/计划任务，系统驱动也列出）、右键菜单管理（备份后移除 Shell 扩展/动词）、磁盘图标管理（恢复 `DriveIcons\<盘符>` 默认）、卸载后询问「永久 WDAC 拉黑」、独立 `CHESUN-WdacRecovery.exe` 与 WinPE 离线脚本；卸载占用自动结束占用进程 + TrustedInstaller 改名解绑；签名名单改用 MIT 许可的 Malware-Patch 证书库（不再内置 SoftCNKiller 的 `sign.txt`）。
 
 ---
 
@@ -25,7 +28,53 @@ Windows 8 Modern UI（Metro 磁贴）风格的深度卸载工具。核心是两�
 - 强制终止：WMI `Win32_Process` 枚举（含隐藏会话进程），按安装路径 / 主程序路径 / 命令行匹配，含递归子进程树。
 - 占用文件：`MoveFileEx(MOVEFILE_DELAY_UNTIL_REBOOT)` 登记重启删除，目录则逐个登记剩余文件。
 
-### 1.2 内核驱动精准清理（核心约束）
+### 1.2 流氓软件全局持久化扫描
+
+- 保留「持久化扫描」页，覆盖
+  - `HKCU/HKLM` 的 `Run / RunOnce / RunServices / Policies\Explorer\Run`（含 WOW6432Node）
+  - 用户启动文件夹 / 公共启动文件夹的 `.lnk`（解析目标路径）
+  - 非 Microsoft 的用户态服务（Type=16/32）与无签名/签名无效的驱动
+  - `C:\Windows\System32\Tasks` 计划任务 XML 的 `Exec/Command/Arguments`
+  - `ContextMenuHandlers`、`Shell` 动词、`OpenWithProgids` 文件关联
+  - `IME` 输入法注册项、Chrome/Edge/Brave 扩展注册表
+  - 可疑进程与 Uninstall 卸载项（含 Geek/IObit 风格“卸载器缺失”的孤立项）
+- 新增「流氓清理」页：从已安装软件中筛出命中已知 PUP 名单的项，执行“官方卸载器（若存在）→ 深度残留回扫 → SoftCNKiller folder 标签目录清理”；不进入暴力模式的同目录未签名 PE 扩展。
+- 判定：`sign.txt` 风格的「签名主体 / 安装目录 / 显示名 / 发布者」关键词库 +
+  「无签名 / 签名无效 / 用户可写目录 / 持久化自启动」组合评分；规则在
+  `%LOCALAPPDATA%\CHESUN Uninstaller\pup-blacklist.txt`，可自行增删。
+- 外置名单：程序目录 `blacklists\folder.txt` 现为 1146 条目录关键词（合并官方 `folder.txt` 与社区标签）；`sign.txt` 使用 MIT 许可的 Malware-Patch 证书主题（当前 157 条）；
+  用户也可把 `sign.txt` / `folder.txt` / `name.txt` / `publisher.txt` 放入
+  `%LOCALAPPDATA%\CHESUN Uninstaller\Blacklists`，下一轮扫描自动合并。
+- 名单来源：目录/软件名关键词来自 SoftCnKiller 公开名单（`https://gitee.com/softcnkiller/data`，目录清单镜像见
+  `https://www.landiannews.com/download/96213.html`）；签名关键词来自 Malware-Patch（MIT）。SoftCNKiller 官方仓库没有 LICENSE，
+  因此不内置其 `sign.txt`，只保留事实性目录/软件名关键词。
+- UI 按类别 Chip 展示，支持搜索、单条清理、批量高危清理；软件页也会给已知 PUP 标「疑似流氓」，孤立项标「孤立项」。
+
+### 1.3 普通卸载也以 SYSTEM 运行
+
+- 静默卸载（`QuietUninstallString` / `msiexec /qn`）统一通过临时计划任务 `/ru SYSTEM` 执行，
+  避免当前管理员令牌卸载后 SYSTEM 仍能访问残留。
+- 交互式卸载没有可靠静默参数，仍以当前管理员会话运行，保证用户能看到卸载界面；
+  卸载后的文件/服务/注册表清理由 SYSTEM / TrustedInstaller 分级兜底。
+- 失败回退：SYSTEM 任务未完成时回退管理员令牌执行，不把“未执行”伪装成成功。
+
+### 1.4 暴力清除模式（严重流氓软件专用）
+
+- 入口：首页「流氓清理」→「持久化扫描」页 →「暴力清除模式」；必须经过**警告页 + 计划预览 + 两次确认**才执行。
+- 警告明确写出：可能误删重要软件组件、造成系统功能缺失；执行前创建还原点，小文件复制到备份目录，
+  建议用户另行备份重要资料。
+- 白名单：Microsoft / Windows Publisher / Google / Mozilla / Apple / Adobe / NVIDIA / AMD / Intel /
+  Realtek / Valve / Oracle / JetBrains / GitHub / Discord 等可信签名；Windows 系统目录、系统关键服务、
+  `SafetyGuard` 保护路径、用户 `whitelist.txt` 永不进入计划。
+- 目标：扫描命中的无签名 / 签名无效 / 已知 PUP 的 `EXE/DLL/SYS/OCX`，以及同名或相似文件夹；
+  同一用户可写目录下的未签名 PE 可扩展；不遍历整盘、不按盘符全删。
+- 注册表流向：扫描 Uninstall、Services、Run、App Paths、CLSID/Shell 等常见位置，删除指向计划路径的值/键；
+  删除走 `Reg` → TrustedInstaller 令牌 → SYSTEM `reg delete` 分级回退。
+- 文件删除：管理员接管 → TrustedInstaller 令牌 → SYSTEM `takeown/icacls/del` → 登记重启删除；
+  受保护路径/关键服务始终跳过。
+- 报告：`%LOCALAPPDATA%\CHESUN Uninstaller\Reports\brutal-*.txt`，记录成功/失败/跳过原因。
+
+### 1.5 内核驱动精准清理（核心约束）
 
 - 枚举 `HKLM\SYSTEM\CurrentControlSet\Services` 中 `Type=1/2` 的驱动，解析 `ImagePath`（含 `\SystemRoot\`、`\??\`、相对路径），用 WMI `Win32_SystemDriver` 取运行状态。
 - 签名：`WinVerifyTrust` 校验嵌入签名 + 提取签署者 CN；区分 `valid / unsigned / invalid / missing`。
@@ -48,7 +97,7 @@ Windows 8 Modern UI（Metro 磁贴）风格的深度卸载工具。核心是两�
 - 删除前：备份 `.sys` 文件与 `Services` 注册表项 → 禁用启动（`Start=4`）→ 多轮 `sc stop` → `sc delete` → 删文件（占用则 SYSTEM 计划任务接管 → 仍失败登记重启删除）→ `pnputil` 清 DriverStore 驱动包。
 - 二次确认：确认清单 → 「永久删除」第二次确认才真正执行。
 
-### 1.3 反 Rootkit / 反 Bootkit
+### 1.6 反 Rootkit / 反 Bootkit
 
 - **Rootkit 启发式扫描**：服务存在但驱动文件缺失、无签名/签名无效且不在可信目录、`Start=4` 却仍在运行（隐藏服务）、文件位于 Temp / Downloads / AppData、非 Microsoft 签名的 Boot/System 级驱动；输出高危 / 可疑分级清单。
 - **签名校验含目录签名**：除 `WinVerifyTrust(WTD_CHOICE_FILE)` 外，新增 `CryptCATAdmin*` 查询 catalog（cat）签名。Windows 自带驱动大量是目录签名，只查嵌入签名会误判为 unsigned；无权限查 cat 时状态为 `unknown`，不误报。
@@ -59,11 +108,11 @@ Windows 8 Modern UI（Metro 磁贴）风格的深度卸载工具。核心是两�
 - **WinPE 离线清理包**：一键生成 `clean-driver.cmd` + `clean-efi.cmd` +（有非标准 BCD 项时）`clean-bcd.cmd` + `README.txt`。离线挂载 SYSTEM 注册表 → 备份 → 禁用并删除服务键 → 删除 `System32\drivers\*.sys` → 删除 DriverStore 包；`clean-efi.cmd D:\` 先备份再删除可疑引导组件；BCD 部分先 `/export` 备份，再按 GUID 删除非标准启动项，并提示用 `bcdboot` 修复引导。无服务名的隐藏模块不会误删整个 `Services` 键。在 WinPE / 微 PE 下原系统内核不运行，可彻底绕过运行中驱动无法卸载的限制。
 - **WDAC 按哈希拉黑**：调用系统自带 ConfigCI（`New-CIPolicyRule -Level Hash -DriverFilePath ... -Deny`），以 `AllowAll.xml` 为底合并，生成 `policy.cip` + `deploy-wdac.cmd`。部署后该驱动文件哈希被内核拒绝加载，重启即失效；脚本不自动部署，避免误拦导致无法启动。
 
-### 1.4 一键全流程
+### 1.7 一键全流程
 
 `终止进程 → 卸载主程序（QuietUninstallString / msiexec /qn）→ 深度扫描 → 匹配驱动 → 备份 → 删除 → 报告`，全程日志实时显示在覆盖层。
 
-### 1.5 安全保障
+### 1.8 安全保障
 
 - 卸载前调用 WMI `SystemRestore.CreateRestorePoint`（系统保护未开启时告警并继续）
 - 删除前备份：文件复制 + `reg export`，默认保留 7 天，可在「还原点管理」页一键恢复
@@ -74,7 +123,7 @@ Windows 8 Modern UI（Metro 磁贴）风格的深度卸载工具。核心是两�
 - 白名单：`%LOCALAPPDATA%\CHESUN Uninstaller\whitelist.txt` + 内置规则双层
 - 清理报告：Metro 风格 HTML（概览磁贴、步骤日志、明细表）+ `.txt` 摘要供历史页读取
 
-### 1.6 签名 / 测试签名助手
+### 1.9 签名 / 测试签名助手
 
 - 启动时用 `WinVerifyTrust` 检查自身 Authenticode 签名；未签名或证书链不可信时自动弹窗，不阻止继续使用。
 - 弹窗说明四种路径：本机自签名副本、购买正式证书、WinPE/测试签名、Windows Sandbox。
@@ -309,8 +358,84 @@ BCF889AA2C26917B81B7EE35B09E7D11A98ED89EB5E73A6A583359A8BEA5D31F
 
 ---
 
+## 7.6 v1.8 变更（2026-11-29，启动项 / 右键菜单 / 磁盘图标 / WDAC）
+
+### 7.6.1 启动项管理
+
+- 首页新增「启动项管理」磁贴，独立 `StartupPage`。
+- 使用 `PersistenceScanner.ScanStartupAll`：**不按可疑过滤**，全量列出
+  - `Run / RunOnce / RunServices / Policies\Explorer\Run`（HKLM/HKCU/WOW6432Node）
+  - 用户启动文件夹 / 公共启动文件夹 `.lnk`
+  - 用户态服务与内核驱动（**包括 Microsoft/WHQL/系统驱动**）
+  - 计划任务 `C:\Windows\System32\Tasks` 的 `Exec/Command`
+- 风险分只用于排序；Microsoft、关键系统服务标「保护」，只展示不可删。
+- 「禁用选中」：Run 值删除、服务/驱动 `sc config start= disabled`、计划任务 `/change /disable`、启动快捷方式改名；
+  「删除选中」：走 `JunkCleaner.Clean` 的注册表/服务/任务/TI 回退。
+- 说明：列出的系统驱动很多，这是刻意设计；用户自己判断，不要整页全删。
+
+### 7.6.2 右键菜单管理
+
+- 首页新增「右键菜单」磁贴，独立 `ContextMenuPage`。
+- `ShellMenuManager.Scan` 枚举：
+  - `*\shellex\ContextMenuHandlers`、`Directory`、`Directory\Background`、`Folder`、`Drive`、`AllFilesystemObjects`
+  - `*\shell`、`Directory\shell`、`Directory\Background\shell`、`Folder\shell`、`Drive\shell`、`DesktopBackground\shell`
+- 显示名称、Root、CLSID、DLL/EXE、签名状态、风险；System32/SystemWOW64 标保护。
+- 「备份并移除」先 `reg export` 到 `Backups\ShellMenu-*`，再 `Reg.DeleteKey` → TrustedInstaller 回退。
+- 移除后重启资源管理器（或重新登录）生效；可在备份目录手工 `reg import` 恢复。
+
+### 7.6.3 磁盘图标管理
+
+- 首页新增「磁盘图标」磁贴，独立 `DriveIconPage`。
+- `DriveIconManager` 扫描 26 个盘符的：
+  - `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons\<盘符>\DefaultIcon`
+  - `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons\<盘符>\DefaultIcon`
+  - 只读展示 `HKCR\Drive\DefaultIcon` 全局项，不提供删除。
+- 显示图标路径、解析后的文件是否存在、签名风险；「恢复默认」删除盘符专属 `DriveIcons\<盘符>` 键，回落到系统默认图标。
+- 删除前自动 `reg export` 备份；重启资源管理器或重新登录后生效。
+
+### 7.6.4 卸载占用自动解绑（TrustedInstaller）
+
+- `UninstallPipeline.DeleteItem` / `JunkCleaner.DeletePath` 在普通删除失败后：
+  1. `ProcessTools.FindProcessesUsingPath` 用 WMI 找从目标路径运行/命令行引用目标的进程；
+  2. `KillAll` 结束占用进程（Watchdog、更新器、托盘进程）；
+  3. `SystemRunner.RenameAsTrustedInstaller` 用 TrustedInstaller 令牌把文件/目录改名为 `*.CHESUN_UNBOUND_<时间>`；
+  4. 旧路径立即消失，后台 Watchdog 无法按原路径重建；新路径登记 `PendingDelete` / 目录逐个登记，重启删除。
+- 只对非保护路径生效；受保护路径/关键服务仍走原安全跳过逻辑。
+
+### 7.6.5 永久 WDAC 拉黑（卸载后询问）
+
+- `WdacBlocker` 在卸载前（文件还在时）用 `New-CIPolicyRule -Level Hash -FilePath <exe> -Deny` 预生成策略；
+  合并 `AllowAll.xml`，输出 `policy.xml` / `policy.cip` 到 `%LOCALAPPDATA%\CHESUN Uninstaller\WdacPolicies\`。
+- 卸载完成后弹「永久拉黑这个应用？」：
+  - 是 → `Deploy` 把 `.cip` 写入 `%windir%\System32\CodeIntegrity\CiPolicies\Active\<PolicyID>.cip`，重启后按哈希拒绝；
+  - 否 → 只保留策略文件，不部署。
+- 只拒绝该主程序哈希，不影响其他程序；误判可在「WDAC 策略救援」页恢复最近备份。
+- 找不到主程序 exe 时预生成失败，UI 明确提示，不伪造成功。
+
+### 7.6.6 独立程序：CHESUN-WdacRecovery
+
+- 单独目录 `WdacRecovery\`，单独编译产物 `CHESUN-WdacRecovery.exe`，不依赖主程序。
+- 能力：扫描 Active `.cip`/`SiPolicy.p7b`、备份并清除全部、恢复最近备份、生成离线脚本。
+- 主程序自身被恶意 WDAC 拦住时，双击 `CHESUN-WdacRecovery.cmd`（WinPE/WinRE 或正常系统管理员）运行
+  `CHESUN-WdacRecovery.ps1`；它先备份到脚本同目录，再删除策略，重启解除拦截。
+- 注意：清除 WDAC 会降低系统应用控制强度；只在自己的机器、确认是恶意策略时使用。企业/学校管理设备可能违反组织策略。
+
+### 7.6.7 名单许可与来源声明
+
+- `blacklists\sign.txt` 来源：**Malware-Patch（MIT License）**，由 `certificate-map.json`、`display-names.json` 和 253 个 `.cer` 证书主题派生；再分发保留其版权与 MIT 声明。
+- `blacklists\folder.txt` 当前 1146 条（合并 SoftCNKiller 官方 `folder.txt` 与社区标签），`name.txt` 572 条，`sign.txt` 157 条。
+- **SoftCNKiller 官方 Gitee 仓库当前没有 LICENSE 文件**，默认按“保留所有权利”处理；本项目**不内置其 `sign.txt` / `AppdataInfo.txt`**，只保留事实性目录/软件名关键词并在 `blacklists\README.txt` 声明来源。
+- 因此“3000+ 签名”没有用无许可名单硬凑；当前可用签名关键词 157 条，目录 1146 条，名称 572 条。要扩到 3000，需要用户提供有明确再分发许可的名单，或自行维护。
+
+---
+
 ## 8. 许可证
 
 本项目采用 **BSD 3-Clause License**，全文见仓库根目录 [LICENSE](LICENSE)。
 
 Copyright (c) 2026 CHESUN。允许在保留版权声明、条件列表与免责声明的前提下自由使用、修改与再分发（含商业用途）；未经书面许可不得使用版权人或贡献者的名义为衍生产品背书。软件按“现状”提供，不附带任何明示或默示担保。
+
+### 第三方名单
+
+- **Malware-Patch**：MIT License，Copyright (c) 2020 Grant Howard。本项目只使用其 `certificate-map.json`、`display-names.json` 与 `.cer` 证书主题派生出的签名关键词；再分发时保留其 MIT 版权与许可文本。
+- **SoftCNKiller**：官方 Gitee 仓库当前没有 LICENSE 文件，按默认“保留所有权利”处理。本项目不内置其 `sign.txt` / `AppdataInfo.txt`；`folder.txt` / `name.txt` 只保留事实性短目录名/软件名并声明来源，若权利人要求可立即移除。

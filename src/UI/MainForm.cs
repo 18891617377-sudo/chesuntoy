@@ -506,8 +506,9 @@ namespace MetroUninstaller
 
     public class StartPage : MetroPage
     {
-        private MetroTile _uninstall, _driver, _history, _status, _settings, _restore, _white;
-        private Label _group1, _group2;
+        private MetroTile _uninstall, _driver, _history, _status, _settings, _restore, _white, _junk;
+        private MetroTile _startup, _context, _drives, _wdac;
+        private Label _group1, _group2, _group3;
 
         public StartPage(MainForm main) : base(main)
         {
@@ -543,9 +544,30 @@ namespace MetroUninstaller
             {
                 Main.Navigate(new WhitelistPage(Main));
             });
+            _junk = NewTile("流氓清理", "已知名单 · 深度回扫", "", GlyphKind.Shield, Theme.Orange, 150, 150, delegate
+            {
+                Main.Navigate(new PupPage(Main));
+            });
+            _startup = NewTile("启动项管理", "全量自启 · 服务/驱动", "", GlyphKind.Scan, Color.FromArgb(0, 153, 188), 150, 150, delegate
+            {
+                Main.Navigate(new StartupPage(Main));
+            });
+            _context = NewTile("右键菜单", "Shell 扩展 · 备份移除", "", GlyphKind.Settings, Color.FromArgb(120, 90, 180), 150, 150, delegate
+            {
+                Main.Navigate(new ContextMenuPage(Main));
+            });
+            _drives = NewTile("磁盘图标", "DriveIcons · 恢复默认", "", GlyphKind.Status, Color.FromArgb(61, 120, 110), 150, 150, delegate
+            {
+                Main.Navigate(new DriveIconPage(Main));
+            });
+            _wdac = NewTile("WDAC 救援", "清除策略 · 离线脚本", "", GlyphKind.Shield, Theme.Red, 150, 150, delegate
+            {
+                Main.Navigate(new WdacPage(Main));
+            });
 
             _group1 = MakeGroupLabel("卸载与驱动");
             _group2 = MakeGroupLabel("工具与安全");
+            _group3 = MakeGroupLabel("系统扩展管理");
 
             Main.DataReady += delegate { RefreshStats(); };
             RefreshStats();
@@ -606,8 +628,17 @@ namespace MetroUninstaller
             _settings.Location = new Point(x0, y3);
             _restore.Location = new Point(x0 + _settings.Width + gap, y3);
             _white.Location = new Point(x0 + 2 * (_settings.Width + gap), y3);
+            _junk.Location = new Point(x0 + 3 * (_settings.Width + gap), y3);
 
-            AutoScrollMinSize = new Size(x0 + 3 * (_uninstall.Width + gap), y3 + _settings.Height + Theme.S(24));
+            int y4 = y3 + _settings.Height + Theme.S(24);
+            _group3.SetBounds(x0, y4, Theme.S(600), Theme.S(24));
+            int y5 = y4 + Theme.S(32);
+            _startup.Location = new Point(x0, y5);
+            _context.Location = new Point(x0 + _startup.Width + gap, y5);
+            _drives.Location = new Point(x0 + 2 * (_startup.Width + gap), y5);
+            _wdac.Location = new Point(x0 + 3 * (_startup.Width + gap), y5);
+
+            AutoScrollMinSize = new Size(x0 + 4 * (_settings.Width + gap), y5 + _startup.Height + Theme.S(24));
         }
 
         public void RefreshStats()
@@ -654,6 +685,11 @@ namespace MetroUninstaller
                     " · 备份 " + Config.BackupDays + " 天";
                 _white.Subtitle = SafetyGuard.UserWhitelist.Count + " 条自定义保护";
                 _restore.Subtitle = BackupService.List().Count + " 份可恢复备份";
+                _junk.Subtitle = "已知 PUP 名单 · 卸载 + 深度回扫";
+                _startup.Subtitle = "全量自启 · 服务/驱动";
+                _context.Subtitle = "Shell 扩展 · 备份移除";
+                _drives.Subtitle = "DriveIcons · 恢复默认";
+                _wdac.Subtitle = "清除策略 · 离线脚本";
             }
             catch { }
         }
