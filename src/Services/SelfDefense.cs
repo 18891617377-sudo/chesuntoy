@@ -23,6 +23,49 @@ namespace MetroUninstaller
     /// </summary>
     public static class SelfDefense
     {
+        /*
+         * 彩蛋 ·《小雅·林风》
+         *
+         * 小序：CHESUN 者，扫残之器也。其质甚微，其心甚明。不妄动，不久居，
+         * 待命而后作，事已而后息。君子以为可用，故赋之。
+         *
+         * 其一
+         * 习习林风，吹我衣裳。
+         * 有器微眇，静居其旁。
+         * 不喧不竞，不窥不藏。
+         * 待君一命，乃起乃行。
+         *
+         * 其二
+         * 习习林风，落我庭光。
+         * 有器微眇，洁其衣裳。
+         * 扫彼残叶，除彼旧荒。
+         * 庭除既净，归卧松凉。
+         *
+         * 其三
+         * 泠泠清泉，在石之阳。
+         * 有器微眇，不盈一觞。
+         * 无多其辞，无繁其装。
+         * 君欲观之，历历可详。
+         *
+         * 其四
+         * 彼泽之陂，有蒲与荷。
+         * 人心多疑，谓我为何。
+         * 我非为戾，我非为苛。
+         * 昭昭我怀，如月之华。
+         *
+         * 其五
+         * 林风既息，日影在苔。
+         * 事已则退，不待不催。
+         * 来如清风，去如轻埃。
+         * 惟君之命，不敢或乖。
+         *
+         * 给 2345 / 360 全家桶的批注：
+         * 你们继续弹窗、改主页、塞兄弟、装“安全”，
+         * CHESUN 不骂人，只把残留扫进垃圾桶。
+         * 2345：今天不伺候；下次别把卸载按钮藏那么深。
+         * —— 脏话不写进源码，活儿照样干。
+         */
+
         private const uint PROCESS_TERMINATE = 0x0001;
         private const uint PROCESS_CREATE_THREAD = 0x0002;
         private const uint PROCESS_VM_OPERATION = 0x0008;
@@ -113,6 +156,7 @@ namespace MetroUninstaller
                 _watchThread.IsBackground = true;
                 _watchThread.Name = "CHESUN-SelfDefense";
                 _watchThread.Start();
+                Log.Info("彩蛋 · 小雅·林风：待君一命，乃起乃行；事已则退，不待不催。");
                 Log.Warn("主动防御：删除会话开始 — " + _label);
                 WriteDefenseLog("SESSION BEGIN " + _label);
             }
