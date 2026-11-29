@@ -251,7 +251,7 @@ WindowsSandbox.exe .\run-in-sandbox.wsb
 1. **首屏空白**——`MainForm` 只在 `OnResize` 排版，而构造函数先设窗口尺寸、后加控件，`_header`/`_content`/`_status` 停在默认 200×100。已抽出 `LayoutUi()`，构造函数末尾与 `OnShown` 各调用一次。
 2. **中文标题显示方框**——`Segoe UI Light` 无 CJK 字形，`TextRenderer` 不回退。`Theme.Display()` 改用 `Microsoft YaHei UI Light`。
 
-当前构建 SHA256（`CHESUNUninstaller.exe`，470528 B；发布包、源码包、WDAC 救援程序的完整哈希见 GitHub 发行版 `SHA256SUMS.txt`）：
+当前构建 SHA256（`CHESUNUninstaller.exe`，470528 B；发布包与单文件 exe 的完整哈希见 GitHub 发行版 `SHA256SUMS.txt`）：
 
 ```
 B018394593298C45AB83ED79F5D344A2C07C633B02D0162472079FC13890AE8A
