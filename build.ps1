@@ -18,6 +18,7 @@ $files = Get-ChildItem -LiteralPath (Join-Path $root 'src') -Recurse -Filter *.c
 $args = @(
     '/nologo', '/target:winexe', '/platform:anycpu', '/optimize+', '/codepage:65001',
     ('/win32manifest:' + (Join-Path $root 'app.manifest')),
+    ('/win32icon:' + (Join-Path $root 'app.ico')),
     ('/out:' + (Join-Path $root 'CHESUNUninstaller.exe')),
     '/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll',
     '/r:System.Windows.Forms.dll', '/r:System.Management.dll', '/r:System.Xml.dll',
