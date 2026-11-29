@@ -476,24 +476,12 @@ namespace MetroUninstaller
                 try
                 {
                     items = ResidueScanner.Scan(app, delegate (string s) { AppendLog(busy, s); });
+                    drivers = MatchDrivers(app, delegate (string s) { AppendLog(busy, s); });
                 }
                 catch (Exception ex)
                 {
                     error = ex.Message;
                     AppendLog(busy, "错误：" + ex.Message);
-                }
-
-                if (items != null)
-                {
-                    try
-                    {
-                        drivers = MatchDrivers(app, delegate (string s) { AppendLog(busy, s); });
-                    }
-                    catch (Exception ex)
-                    {
-                        AppendLog(busy, "驱动匹配跳过：" + ex.Message);
-                        drivers = new List<DriverInfo>();
-                    }
                 }
 
                 try
@@ -677,7 +665,6 @@ namespace MetroUninstaller
             {
                 lines.Add("!" + d.ServiceName + "  ·  " + d.SignatureText + "  ·  归属 " + d.Attribution + "%");
             }
-            RiskNotice.AddActiveDefense(lines);
 
             Overlay ov = new Overlay();
             ov.Title = "扫描完成";
