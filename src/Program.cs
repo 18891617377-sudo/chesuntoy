@@ -19,6 +19,13 @@ namespace MetroUninstaller
         [STAThread]
         private static void Main(string[] args)
         {
+            // 隐藏守护进程：只有主程序在删除会话里才会启动；主程序被强杀时重新拉起。
+            if (args != null && args.Length > 0 && args[0].Equals("--shield", StringComparison.OrdinalIgnoreCase))
+            {
+                SelfDefense.RunShield(args);
+                return;
+            }
+
             // 无界面自检：给沙盒/CI 验证反 Rootkit 扫描用，不弹窗、不改系统
             if (args != null && args.Length > 0 && args[0].Equals("--rootkit-scan", StringComparison.OrdinalIgnoreCase))
             {

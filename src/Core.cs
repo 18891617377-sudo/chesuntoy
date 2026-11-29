@@ -307,9 +307,11 @@ namespace MetroUninstaller
             {
                 try
                 {
-                    WindowsIdentity id = WindowsIdentity.GetCurrent();
-                    WindowsPrincipal p = new WindowsPrincipal(id);
-                    return p.IsInRole(WindowsBuiltInRole.Administrator);
+                    using (WindowsIdentity id = WindowsIdentity.GetCurrent())
+                    {
+                        WindowsPrincipal p = new WindowsPrincipal(id);
+                        return p.IsInRole(WindowsBuiltInRole.Administrator);
+                    }
                 }
                 catch { return false; }
             }
@@ -321,7 +323,14 @@ namespace MetroUninstaller
             si.FileName = System.Windows.Forms.Application.ExecutablePath;
             si.UseShellExecute = true;
             si.Verb = "runas";
-            try { System.Diagnostics.Process.Start(si); Environment.Exit(0); }
+            try
+            {
+                using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(si))
+                {
+                    if (p != null) p.Dispose();
+                }
+                Environment.Exit(0);
+            }
             catch (Exception ex) { Log.Warn("放弃提权：" + ex.Message); }
         }
     }

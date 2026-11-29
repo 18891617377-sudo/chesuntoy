@@ -17,6 +17,20 @@ namespace MetroUninstaller
         public static int Clean(List<JunkItem> items, Action<string> log)
         {
             if (items == null || items.Count == 0) return 0;
+            if (log != null) log("主动防御已启用：仅本次清理期间生效，结束即停止。");
+            SelfDefense.BeginSession("清理流氓项");
+            try
+            {
+                return CleanCore(items, log);
+            }
+            finally
+            {
+                SelfDefense.EndSession();
+            }
+        }
+
+        private static int CleanCore(List<JunkItem> items, Action<string> log)
+        {
             int ok = 0;
             foreach (JunkItem it in items)
             {
@@ -154,12 +168,15 @@ namespace MetroUninstaller
             int pid = -1;
             try { pid = int.Parse(pidText); } catch { return false; }
             if (pid <= 0) return false;
+            if (SelfDefense.Active) return SelfDefense.ReleaseOccupant(pid, null, null, log);
             try
             {
-                Process p = Process.GetProcessById(pid);
-                p.Kill();
-                p.WaitForExit(3000);
-                if (!p.HasExited) throw new Exception("进程仍在运行");
+                using (Process p = Process.GetProcessById(pid))
+                {
+                    p.Kill();
+                    p.WaitForExit(3000);
+                    if (!p.HasExited) throw new Exception("进程仍在运行");
+                }
                 return true;
             }
             catch { }

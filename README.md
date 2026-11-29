@@ -2,13 +2,17 @@
 
 Windows 8 Modern UI（Metro 磁贴）风格的深度卸载工具。核心是两件事：把普通软件的**全量残留**清干净，同时只移除**明确归属于目标软件**的内核驱动，系统原生 / WHQL / 其他软件驱动一律锁定。
 
+> **主动防御与安全声明（重要）**
+> 本程序不是杀毒软件，也不是恶意软件；**不联网、不上传、程序自身不注册常驻服务/驱动/计划任务、不开机自启、不常驻后台**（仅在卸载时可能创建临时 SYSTEM 卸载任务，完成后删除）。主动防御只在用户执行“卸载/清理”的会话内启用，结束即停止；它会在删除期间冻结/终止/隔离攻击本程序的进程，并记录可审计日志。完整行为、代码位置、误报原因和能力边界见 [SECURITY.md](SECURITY.md)。
+
 - 语言 / 技术栈：C#（.NET Framework 4.8）+ WinForms 自绘 Metro 控件，无第三方依赖
 - 编译产物：`CHESUNUninstaller.exe`（单文件）
 - 编译状态：**通过，0 错误 0 警告**
-- 真机运行状态：宿主因 WDAC 策略拦截未签名 exe；沙盒内可运行（详见第 5 节）
+- 真机运行状态：已在 LightWin11 虚拟机和云端沙箱测试；宿主仍可能因 WDAC 策略拦截未签名 exe（详见第 5 节）
 - **v1.6.0 新增**：全局持久化扫描（启动项/服务/驱动/计划任务/右键菜单/文件关联/输入法/浏览器扩展）、可编辑 PUP 规则库、普通静默卸载以 SYSTEM 运行、暴力清除模式（警告 + 预览 + 二次确认 + 还原点/备份）
 - **v1.7.0 新增**：独立「流氓清理」页（已知名单 → 卸载 + 深度回扫，强度介于普通卸载与暴力清除之间）；Geek/IObit 风格卸载后二次扫描、孤立卸载项、`Program Files` 同目录残留、`App Paths` / 幽灵 `Uninstall` 反查；接入 SoftCNKiller `folder.txt` 外置名单（现合并为 1146 个目录关键词）与 `name.txt / publisher.txt` 兼容目录；签名关键词改用 Malware-Patch MIT 证书库。
 - **v1.8.0 新增**：启动项管理（全量 Run/服务/驱动/计划任务，系统驱动也列出）、右键菜单管理（备份后移除 Shell 扩展/动词）、磁盘图标管理（恢复 `DriveIcons\<盘符>` 默认）、卸载后询问「永久 WDAC 拉黑」、独立 `CHESUN-WdacRecovery.exe` 与 WinPE 离线脚本；卸载占用自动结束占用进程 + TrustedInstaller 改名解绑；签名名单改用 MIT 许可的 Malware-Patch 证书库（不再内置 SoftCNKiller 的 `sign.txt`）。
+- **v1.8.1 新增**：删除期间主动防御（仅卸载/清理会话内启用，结束即停止）；检测持有本进程危险句柄的进程，先冻结再终止并隔离 exe；删除目标被占用时先冻结占用进程；隐藏 `--shield` 守护进程在主程序被强杀时重新拉起；程序目录影子副本检测删改后恢复。
 
 ---
 
@@ -167,6 +171,7 @@ MetroUninstaller/
 ├─ build.ps1                      # csc 一键编译
 ├─ CHESUNUninstaller.exe           # 已编译产物
 ├─ README.md
+├─ SECURITY.md                     # 主动防御与安全声明（误报审计用）
 ├─ driver/
 │  ├─ chesunark.c                 # 独立反 Rootkit 驱动源码
 │  ├─ chesunark.inf               # INF
@@ -426,6 +431,30 @@ BCF889AA2C26917B81B7EE35B09E7D11A98ED89EB5E73A6A583359A8BEA5D31F
 - `blacklists\folder.txt` 当前 1146 条（合并 SoftCNKiller 官方 `folder.txt` 与社区标签），`name.txt` 572 条，`sign.txt` 157 条。
 - **SoftCNKiller 官方 Gitee 仓库当前没有 LICENSE 文件**，默认按“保留所有权利”处理；本项目**不内置其 `sign.txt` / `AppdataInfo.txt`**，只保留事实性目录/软件名关键词并在 `blacklists\README.txt` 声明来源。
 - 因此“3000+ 签名”没有用无许可名单硬凑；当前可用签名关键词 157 条，目录 1146 条，名称 572 条。要扩到 3000，需要用户提供有明确再分发许可的名单，或自行维护。
+
+### 7.7 删除期主动防御（v1.8.1）
+
+**只在执行删除时启用，不常驻。** `UninstallPipeline.Run` 和 `JunkCleaner.Clean` 会调用 `SelfDefense.BeginSession`，结束调用 `EndSession` 并终止守护进程、清理影子副本。
+
+- **危险句柄监控**：每 1 秒枚举系统句柄，只处理其他进程打开本进程的 `TERMINATE`、`CREATE_THREAD`、`VM_WRITE`、`VM_OPERATION`、`DUP_HANDLE`、`CREATE_PROCESS`、`SET_INFORMATION`、`SUSPEND_RESUME` 等危险权限。
+- **判定**：进程名/路径命中 2345、360、QHSafe、QQPCMgr 等，或确实持有写内存/注入句柄，才动手；只持有 `TERMINATE` 的未知进程只记录，不贸然杀任务管理器/杀毒软件。系统关键进程（lsass、csrss、services、MsMpEng、SecurityHealthService 等）永不处理。
+- **反制流程**：先 `NtSuspendProcess` 冻结，再终止进程树，最后把攻击者 exe 移入 `%LOCALAPPDATA%\CHESUN Uninstaller\Quarantine\`，避免其 Watchdog 立即从原路径重启。隔离文件可手动还原。
+- **占用解除**：`ProcessTools.KillAll` 在杀进程前先冻结全部占用者，再杀进程树；目标文件仍被锁时，继续走 TrustedInstaller 改名解绑。攻击者 exe 的隔离由 `SelfDefense` 单独执行，避免误搬目标软件自身文件。
+- **守护进程**：`CHESUNUninstaller.exe --shield <父PID>` 是隐藏子进程，父进程被强杀后重新拉起主程序；正常 `EndSession` 会先杀掉它，不会误拉起。
+- **程序自保**：删除会话开始时把程序目录复制到 `%LOCALAPPDATA%\CHESUN Uninstaller\SelfDefense\shadow-*`，每秒比对；发现主程序/依赖被删改时从影子副本恢复。
+- **边界**：这是用户态主动防御，能显著提高 2345/360 一类“删不掉、杀了又复活”的成本；但**不能承诺对抗内核级 Rootkit、带签名驱动或同等管理员权限的对手**。那类对手需要签名内核驱动/ELAM，不能靠一个未签名用户态程序解决。只有删除会话期间启用，平时不监控、不常驻。
+- **注意**：启用期间若 2345/360 等进程确实以危险句柄攻击本程序，会被冻结、终止，exe 被隔离到 `Quarantine\`；这是删除期间的临时对抗，不是常驻杀毒。需要保留的证据/文件请从隔离目录取回。
+
+### 7.8 v1.8.1 代码审查修复
+
+- `Process` / `ManagementObjectSearcher` / `ManagementObjectCollection` 统一释放，修掉 WMI 子进程查询和进程对象句柄泄漏。
+- `SelfDefense --shield` 增加父进程镜像校验，避免被任意进程用 `--shield <PID>` 拉起；`StopShield` 等待退出，减少正常结束后的误重启窗口。
+- 句柄目标匹配改用“当前进程对象指针”，不再依赖 `DuplicateHandle + GetProcessId` 的查询权限；拿不到自身对象指针时才退回旧方式。
+- 关键进程按名字直接放行，并补上 `TrustedInstaller / TiWorker / DismHost / WUSA / msiexec`，防止删除期间误杀系统组件。
+- 隔离前检查 Windows 目录，系统文件只终止不搬走；影子副本跳过 reparse point，避免目录环。
+- `KillAll` / `KillProcessTree` 现在会确认根进程是否真的退出，不再把“受保护没杀掉”伪报成“已终止”；杀进程树包含子进程 Watchdog。
+- `SelfDefense` 增加 `_active` 二次检查、启动失败清理、旧影子副本清理；`Admin` 的 `WindowsIdentity` 与提权重启的 `Process` 句柄已释放。
+- 完整安全声明见 [SECURITY.md](SECURITY.md)。
 
 ---
 

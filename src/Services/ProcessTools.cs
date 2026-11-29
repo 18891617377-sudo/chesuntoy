@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Management;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace MetroUninstaller
 {
@@ -35,7 +34,8 @@ namespace MetroUninstaller
                 if (!string.IsNullOrEmpty(d)) dirs.Add(d.TrimEnd('\\') + "\\");
             }
 
-            string[] fields = new string[] { "ProcessId", "Name", "ExecutablePath", "CommandLine" };
+            int currentPid;
+            using (Process cur = Process.GetCurrentProcess()) currentPid = cur.Id;
             try
             {
                 using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
@@ -50,7 +50,7 @@ namespace MetroUninstaller
                             string name = Convert.ToString(mo["Name"]);
                             string path = Convert.ToString(mo["ExecutablePath"]);
                             string cmd = Convert.ToString(mo["CommandLine"]);
-                            if (pid == Process.GetCurrentProcess().Id) continue;
+                            if (pid == currentPid) continue;
 
                             string reason = MatchReason(path, cmd, dirs, app);
                             if (reason.Length == 0) continue;
@@ -105,10 +105,30 @@ namespace MetroUninstaller
             {
                 try
                 {
-                    Process p = Process.GetProcessById(h.Pid);
-                    bool closed = false;
-                    try { closed = p.CloseMainWindow(); } catch { }
-                    if (closed && p.WaitForExit(2500)) { killed++; if (log != null) log("已关闭 " + h.Name + " (" + h.Pid + ")"); continue; }
+                    using (Process p = Process.GetProcessById(h.Pid))
+                    {
+                        bool closed = false;
+                        try { closed = p.CloseMainWindow(); } catch { }
+                        if (closed && p.WaitForExit(2500))
+                        {
+                            killed++;
+                            if (log != null) log("已关闭 " + h.Name + " (" + h.Pid + ")");
+                            continue;
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            // 先冻结，避免 2345/360 这类 Watchdog 在被杀前又拉起子进程；再杀进程树。
+            foreach (ProcessHit h in hits)
+            {
+                try
+                {
+                    if (SelfDefense.SuspendProcess(h.Pid))
+                    {
+                        if (log != null) log("已冻结占用进程 " + h.Name + " (" + h.Pid + "，" + h.Reason + ")");
+                    }
                 }
                 catch { }
             }
@@ -118,10 +138,21 @@ namespace MetroUninstaller
             {
                 try
                 {
-                    Process p = Process.GetProcessById(h.Pid);
-                    KillTree(p, pids, 0);
-                    killed++;
-                    if (log != null) log("已终止 " + h.Name + " (" + h.Pid + "，" + h.Reason + ")");
+                    bool exited = false;
+                    using (Process p = Process.GetProcessById(h.Pid))
+                    {
+                        KillTree(p, pids, 0);
+                        try { exited = p.HasExited; } catch { exited = false; }
+                    }
+                    if (exited)
+                    {
+                        killed++;
+                        if (log != null) log("已终止 " + h.Name + " (" + h.Pid + "，" + h.Reason + ")");
+                    }
+                    else if (log != null)
+                    {
+                        log("终止命令已发出，但进程仍受保护：" + h.Name + " (" + h.Pid + ")");
+                    }
                 }
                 catch (ArgumentException) { }
                 catch (Exception ex)
@@ -137,17 +168,18 @@ namespace MetroUninstaller
             if (depth > 6) return;
             try
             {
-                foreach (ManagementObject child in FindChildren(p.Id))
+                foreach (int cpid in FindChildren(p.Id))
                 {
+                    if (guard.Contains(cpid)) continue;
+                    guard.Add(cpid);
                     try
                     {
-                        int cpid = Convert.ToInt32(child["ProcessId"]);
-                        if (guard.Contains(cpid)) { child.Dispose(); continue; }
-                        guard.Add(cpid);
-                        KillTree(Process.GetProcessById(cpid), guard, depth + 1);
+                        using (Process child = Process.GetProcessById(cpid))
+                        {
+                            KillTree(child, guard, depth + 1);
+                        }
                     }
                     catch { }
-                    finally { child.Dispose(); }
                 }
             }
             catch { }
@@ -162,11 +194,47 @@ namespace MetroUninstaller
             catch { }
         }
 
-        private static ManagementObjectCollection FindChildren(int pid)
+        /// <summary>供主动防御复用：终止指定 PID 的整个子进程树；返回根进程是否已退出。</summary>
+        public static bool KillProcessTree(int pid, Action<string> log)
         {
-            ManagementObjectSearcher s = new ManagementObjectSearcher(
-                "SELECT ProcessId FROM Win32_Process WHERE ParentProcessId=" + pid);
-            return s.Get();
+            bool exited = false;
+            try
+            {
+                using (Process p = Process.GetProcessById(pid))
+                {
+                    List<int> guard = new List<int>();
+                    guard.Add(pid);
+                    KillTree(p, guard, 0);
+                    try { exited = p.HasExited; } catch { exited = false; }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (log != null) log("终止进程树失败 " + pid + "：" + ex.Message);
+                return false;
+            }
+            return exited;
+        }
+
+        private static List<int> FindChildren(int pid)
+        {
+            List<int> children = new List<int>();
+            try
+            {
+                using (ManagementObjectSearcher s = new ManagementObjectSearcher(
+                    "SELECT ProcessId FROM Win32_Process WHERE ParentProcessId=" + pid))
+                using (ManagementObjectCollection rows = s.Get())
+                {
+                    foreach (ManagementObject child in rows)
+                    {
+                        try { children.Add(Convert.ToInt32(child["ProcessId"])); }
+                        catch { }
+                        finally { child.Dispose(); }
+                    }
+                }
+            }
+            catch { }
+            return children;
         }
 
         /// <summary>识别正在运行的进程是否加载了指定驱动文件（用于归属佐证）。</summary>
@@ -185,13 +253,15 @@ namespace MetroUninstaller
                     {
                         try
                         {
-                            Process p = Process.GetProcessById(Convert.ToInt32(mo["ProcessId"]));
-                            foreach (ProcessModule m in p.Modules)
+                            using (Process p = Process.GetProcessById(Convert.ToInt32(mo["ProcessId"])))
                             {
-                                if (string.Equals(m.FileName, modulePath, StringComparison.OrdinalIgnoreCase))
+                                foreach (ProcessModule m in p.Modules)
                                 {
-                                    result.Add(p.ProcessName + " (" + p.Id + ")");
-                                    break;
+                                    if (string.Equals(m.FileName, modulePath, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        result.Add(p.ProcessName + " (" + p.Id + ")");
+                                        break;
+                                    }
                                 }
                             }
                         }
@@ -222,12 +292,14 @@ namespace MetroUninstaller
                     "SELECT ProcessId, Name, ExecutablePath, CommandLine FROM Win32_Process"))
                 using (ManagementObjectCollection rows = s.Get())
                 {
+                    int currentPid;
+                    using (Process cur = Process.GetCurrentProcess()) currentPid = cur.Id;
                     foreach (ManagementObject mo in rows)
                     {
                         try
                         {
                             int pid = Convert.ToInt32(mo["ProcessId"]);
-                            if (pid == Process.GetCurrentProcess().Id) continue;
+                            if (pid == currentPid) continue;
                             string exe = Convert.ToString(mo["ExecutablePath"]);
                             string cmd = Convert.ToString(mo["CommandLine"]);
                             string name = Convert.ToString(mo["Name"]);
@@ -270,12 +342,23 @@ namespace MetroUninstaller
                 ProcessHit h = new ProcessHit();
                 h.Pid = f.Key;
                 h.Name = f.Value;
-                h.Path = path;
+                h.Path = GetExecutablePath(f.Key);
+                if (string.IsNullOrEmpty(h.Path)) h.Path = path;
                 h.Reason = "占用目标路径";
                 hits.Add(h);
             }
             int killed = KillAll(hits, log);
             return killed;
+        }
+
+        private static string GetExecutablePath(int pid)
+        {
+            try
+            {
+                using (Process p = Process.GetProcessById(pid))
+                    return p.MainModule != null ? p.MainModule.FileName : "";
+            }
+            catch { return ""; }
         }
     }
 }

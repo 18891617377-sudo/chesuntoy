@@ -14,6 +14,25 @@ namespace MetroUninstaller
         public static CleanReport Run(InstalledApp app, List<ResidueItem> items,
             List<DriverInfo> drivers, bool runUninstaller, Action<string> uiLog)
         {
+            // 主动防御只在真正执行删除的这段会话里启用；卸载结束立即停止。
+            if (uiLog != null)
+            {
+                try { uiLog("主动防御已启用：仅本次删除期间生效，结束即停止。"); } catch { }
+            }
+            SelfDefense.BeginSession("卸载 " + (app != null ? app.Name : "未知应用"));
+            try
+            {
+                return RunCore(app, items, drivers, runUninstaller, uiLog);
+            }
+            finally
+            {
+                SelfDefense.EndSession();
+            }
+        }
+
+        private static CleanReport RunCore(InstalledApp app, List<ResidueItem> items,
+            List<DriverInfo> drivers, bool runUninstaller, Action<string> uiLog)
+        {
             CleanReport r = new CleanReport();
             r.AppName = app.Name;
             r.AppPublisher = app.Publisher;
