@@ -38,35 +38,26 @@ namespace MetroUninstaller
             using (Process cur = Process.GetCurrentProcess()) currentPid = cur.Id;
             try
             {
-                using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
-                    "SELECT ProcessId, Name, ExecutablePath, CommandLine FROM Win32_Process"))
-                using (ManagementObjectCollection rows = searcher.Get())
+                Wmi.ForEach("SELECT ProcessId, Name, ExecutablePath, CommandLine FROM Win32_Process",
+                    delegate (ManagementObject mo)
                 {
-                    foreach (ManagementObject mo in rows)
-                    {
-                        try
-                        {
-                            int pid = Convert.ToInt32(mo["ProcessId"]);
-                            string name = Convert.ToString(mo["Name"]);
-                            string path = Convert.ToString(mo["ExecutablePath"]);
-                            string cmd = Convert.ToString(mo["CommandLine"]);
-                            if (pid == currentPid) continue;
+                    int pid = Convert.ToInt32(mo["ProcessId"]);
+                    string name = Convert.ToString(mo["Name"]);
+                    string path = Convert.ToString(mo["ExecutablePath"]);
+                    string cmd = Convert.ToString(mo["CommandLine"]);
+                    if (pid == currentPid) return;
 
-                            string reason = MatchReason(path, cmd, dirs, app);
-                            if (reason.Length == 0) continue;
+                    string reason = MatchReason(path, cmd, dirs, app);
+                    if (reason.Length == 0) return;
 
-                            ProcessHit hit = new ProcessHit();
-                            hit.Pid = pid;
-                            hit.Name = name;
-                            hit.Path = path;
-                            hit.CommandLine = cmd;
-                            hit.Reason = reason;
-                            hits.Add(hit);
-                        }
-                        catch { }
-                        finally { mo.Dispose(); }
-                    }
-                }
+                    ProcessHit hit = new ProcessHit();
+                    hit.Pid = pid;
+                    hit.Name = name;
+                    hit.Path = path;
+                    hit.CommandLine = cmd;
+                    hit.Reason = reason;
+                    hits.Add(hit);
+                });
             }
             catch (Exception ex)
             {
@@ -221,17 +212,11 @@ namespace MetroUninstaller
             List<int> children = new List<int>();
             try
             {
-                using (ManagementObjectSearcher s = new ManagementObjectSearcher(
-                    "SELECT ProcessId FROM Win32_Process WHERE ParentProcessId=" + pid))
-                using (ManagementObjectCollection rows = s.Get())
+                Wmi.ForEach("SELECT ProcessId FROM Win32_Process WHERE ParentProcessId=" + pid,
+                    delegate (ManagementObject child)
                 {
-                    foreach (ManagementObject child in rows)
-                    {
-                        try { children.Add(Convert.ToInt32(child["ProcessId"])); }
-                        catch { }
-                        finally { child.Dispose(); }
-                    }
-                }
+                    children.Add(Convert.ToInt32(child["ProcessId"]));
+                });
             }
             catch { }
             return children;
@@ -245,30 +230,21 @@ namespace MetroUninstaller
             string fileName = Path.GetFileName(modulePath);
             try
             {
-                using (ManagementObjectSearcher s = new ManagementObjectSearcher(
-                    "SELECT ProcessId, Name, ExecutablePath FROM Win32_Process"))
-                using (ManagementObjectCollection rows = s.Get())
+                Wmi.ForEach("SELECT ProcessId, Name, ExecutablePath FROM Win32_Process",
+                    delegate (ManagementObject mo)
                 {
-                    foreach (ManagementObject mo in rows)
+                    using (Process p = Process.GetProcessById(Convert.ToInt32(mo["ProcessId"])))
                     {
-                        try
+                        foreach (ProcessModule m in p.Modules)
                         {
-                            using (Process p = Process.GetProcessById(Convert.ToInt32(mo["ProcessId"])))
+                            if (string.Equals(m.FileName, modulePath, StringComparison.OrdinalIgnoreCase))
                             {
-                                foreach (ProcessModule m in p.Modules)
-                                {
-                                    if (string.Equals(m.FileName, modulePath, StringComparison.OrdinalIgnoreCase))
-                                    {
-                                        result.Add(p.ProcessName + " (" + p.Id + ")");
-                                        break;
-                                    }
-                                }
+                                result.Add(p.ProcessName + " (" + p.Id + ")");
+                                break;
                             }
                         }
-                        catch { }
-                        finally { mo.Dispose(); }
                     }
-                }
+                });
             }
             catch { }
             return result;
@@ -288,44 +264,35 @@ namespace MetroUninstaller
 
             try
             {
-                using (ManagementObjectSearcher s = new ManagementObjectSearcher(
-                    "SELECT ProcessId, Name, ExecutablePath, CommandLine FROM Win32_Process"))
-                using (ManagementObjectCollection rows = s.Get())
+                int currentPid;
+                using (Process cur = Process.GetCurrentProcess()) currentPid = cur.Id;
+                Wmi.ForEach("SELECT ProcessId, Name, ExecutablePath, CommandLine FROM Win32_Process",
+                    delegate (ManagementObject mo)
                 {
-                    int currentPid;
-                    using (Process cur = Process.GetCurrentProcess()) currentPid = cur.Id;
-                    foreach (ManagementObject mo in rows)
+                    int pid = Convert.ToInt32(mo["ProcessId"]);
+                    if (pid == currentPid) return;
+                    string exe = Convert.ToString(mo["ExecutablePath"]);
+                    string cmd = Convert.ToString(mo["CommandLine"]);
+                    string name = Convert.ToString(mo["Name"]);
+                    bool hit = false;
+                    if (exe.Length > 0)
                     {
-                        try
-                        {
-                            int pid = Convert.ToInt32(mo["ProcessId"]);
-                            if (pid == currentPid) continue;
-                            string exe = Convert.ToString(mo["ExecutablePath"]);
-                            string cmd = Convert.ToString(mo["CommandLine"]);
-                            string name = Convert.ToString(mo["Name"]);
-                            bool hit = false;
-                            if (exe.Length > 0)
-                            {
-                                string exeFull;
-                                try { exeFull = Path.GetFullPath(exe).TrimEnd('\\'); }
-                                catch { exeFull = exe.TrimEnd('\\'); }
-                                hit = directory
-                                    ? (exeFull.Equals(full, StringComparison.OrdinalIgnoreCase) ||
-                                       exeFull.StartsWith(full + "\\", StringComparison.OrdinalIgnoreCase))
-                                    : exeFull.Equals(full, StringComparison.OrdinalIgnoreCase);
-                            }
-                            if (!hit && cmd.Length > 0)
-                            {
-                                hit = directory
-                                    ? cmd.IndexOf(full + "\\", StringComparison.OrdinalIgnoreCase) >= 0
-                                    : cmd.IndexOf(full, StringComparison.OrdinalIgnoreCase) >= 0;
-                            }
-                            if (hit) result.Add(new KeyValuePair<int, string>(pid, name));
-                        }
-                        catch { }
-                        finally { mo.Dispose(); }
+                        string exeFull;
+                        try { exeFull = Path.GetFullPath(exe).TrimEnd('\\'); }
+                        catch { exeFull = exe.TrimEnd('\\'); }
+                        hit = directory
+                            ? (exeFull.Equals(full, StringComparison.OrdinalIgnoreCase) ||
+                               exeFull.StartsWith(full + "\\", StringComparison.OrdinalIgnoreCase))
+                            : exeFull.Equals(full, StringComparison.OrdinalIgnoreCase);
                     }
-                }
+                    if (!hit && cmd.Length > 0)
+                    {
+                        hit = directory
+                            ? cmd.IndexOf(full + "\\", StringComparison.OrdinalIgnoreCase) >= 0
+                            : cmd.IndexOf(full, StringComparison.OrdinalIgnoreCase) >= 0;
+                    }
+                    if (hit) result.Add(new KeyValuePair<int, string>(pid, name));
+                });
             }
             catch { }
             return result;

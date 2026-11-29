@@ -165,24 +165,18 @@ namespace MetroUninstaller
             Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                using (ManagementObjectSearcher s = new ManagementObjectSearcher(
-                    "SELECT Name, State, Started FROM Win32_SystemDriver"))
-                using (ManagementObjectCollection rows = s.Get())
+                Wmi.ForEach("SELECT Name, State, Started FROM Win32_SystemDriver", delegate (ManagementObject mo)
                 {
-                    foreach (ManagementObject mo in rows)
+                    try
                     {
-                        try
-                        {
-                            string name = Convert.ToString(mo["Name"]);
-                            string state = Convert.ToString(mo["State"]);
-                            bool started = false;
-                            try { started = Convert.ToBoolean(mo["Started"]); } catch { }
-                            map[name] = (started ? "运行中 · " : "") + (state ?? "unknown");
-                        }
-                        catch { }
-                        finally { mo.Dispose(); }
+                        string name = Convert.ToString(mo["Name"]);
+                        string state = Convert.ToString(mo["State"]);
+                        bool started = false;
+                        try { started = Convert.ToBoolean(mo["Started"]); } catch { }
+                        map[name] = (started ? "运行中 · " : "") + (state ?? "unknown");
                     }
-                }
+                    catch { }
+                });
             }
             catch (Exception ex) { Log.Warn("读取驱动运行状态失败：" + ex.Message); }
             return map;

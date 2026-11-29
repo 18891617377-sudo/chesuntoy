@@ -471,17 +471,29 @@ namespace MetroUninstaller
             Thread t = new Thread(delegate ()
             {
                 List<ResidueItem> items = null;
-                List<DriverInfo> drivers = null;
+                List<DriverInfo> drivers = new List<DriverInfo>();
                 string error = "";
                 try
                 {
                     items = ResidueScanner.Scan(app, delegate (string s) { AppendLog(busy, s); });
-                    drivers = MatchDrivers(app, delegate (string s) { AppendLog(busy, s); });
                 }
                 catch (Exception ex)
                 {
                     error = ex.Message;
                     AppendLog(busy, "错误：" + ex.Message);
+                }
+
+                if (items != null)
+                {
+                    try
+                    {
+                        drivers = MatchDrivers(app, delegate (string s) { AppendLog(busy, s); });
+                    }
+                    catch (Exception ex)
+                    {
+                        AppendLog(busy, "驱动匹配跳过：" + ex.Message);
+                        drivers = new List<DriverInfo>();
+                    }
                 }
 
                 try
@@ -740,6 +752,7 @@ namespace MetroUninstaller
                     if (report != null) report.WdacPolicyDir = wdacDir;
                 }
                 catch (Exception ex) { error = ex.Message; AppendLog(busy, "错误：" + ex.Message); }
+                finally { Main.Drivers = null; }
 
                 try
                 {

@@ -782,26 +782,23 @@ namespace MetroUninstaller
         {
             try
             {
-                using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
-                    "SELECT ProcessId,Name,ExecutablePath,CommandLine FROM Win32_Process"))
+                Wmi.ForEach("SELECT ProcessId,Name,ExecutablePath,CommandLine FROM Win32_Process",
+                    delegate (ManagementObject mo)
                 {
-                    foreach (ManagementObject mo in searcher.Get())
+                    try
                     {
-                        try
-                        {
-                            string path = Convert.ToString(mo["ExecutablePath"]);
-                            if (string.IsNullOrEmpty(path)) continue;
-                            if (path.Equals(ApplicationPath(), StringComparison.OrdinalIgnoreCase)) continue;
-                            string name = Convert.ToString(mo["Name"]);
-                            string cmd = Convert.ToString(mo["CommandLine"]);
-                            int pid = Convert.ToInt32(mo["ProcessId"]);
-                            JunkItem it = Make("进程", name, path, cmd, "PID " + pid + " · " + path,
-                                "process", pid.ToString(), "");
-                            Consider(it, false);
-                        }
-                        catch { }
+                        string path = Convert.ToString(mo["ExecutablePath"]);
+                        if (string.IsNullOrEmpty(path)) return;
+                        if (path.Equals(ApplicationPath(), StringComparison.OrdinalIgnoreCase)) return;
+                        string name = Convert.ToString(mo["Name"]);
+                        string cmd = Convert.ToString(mo["CommandLine"]);
+                        int pid = Convert.ToInt32(mo["ProcessId"]);
+                        JunkItem it = Make("进程", name, path, cmd, "PID " + pid + " · " + path,
+                            "process", pid.ToString(), "");
+                        Consider(it, false);
                     }
-                }
+                    catch { }
+                });
             }
             catch (Exception ex) { Log.Warn("进程扫描失败：" + ex.Message); }
         }

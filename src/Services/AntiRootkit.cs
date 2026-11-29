@@ -468,8 +468,10 @@ namespace MetroUninstaller
             sb.AppendLine("Write-Output 'OK'");
             File.WriteAllText(ps1, sb.ToString(), new UTF8Encoding(false));
 
-            ExecResult r = Executor.Run("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -File \"" + ps1 + "\"", 180000, null);
+            ExecResult r = Executor.Run("powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + ps1 + "\"", 30000, null);
             string cip = Path.Combine(dir, "policy.cip");
+            if (r.TimedOut)
+                throw new Exception("WDAC 策略生成超时（30 秒），已终止 PowerShell；请检查 ConfigCI 模块或稍后重试。");
             if (!File.Exists(cip))
                 throw new Exception("策略生成失败：" + (r.Output ?? "").Trim());
 

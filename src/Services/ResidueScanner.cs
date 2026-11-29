@@ -169,7 +169,15 @@ namespace MetroUninstaller
                         if (count >= max) { stop = true; break; }
                     }
                     if (stop) break;
-                    foreach (string d in Directory.GetDirectories(dir)) stack.Push(d);
+                    foreach (string d in Directory.GetDirectories(dir))
+                    {
+                        try
+                        {
+                            if ((File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0) continue;
+                        }
+                        catch { continue; }
+                        stack.Push(d);
+                    }
                 }
                 catch (Exception ex)
                 {
