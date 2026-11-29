@@ -742,7 +742,6 @@ namespace MetroUninstaller
                     if (report != null) report.WdacPolicyDir = wdacDir;
                 }
                 catch (Exception ex) { error = ex.Message; AppendLog(busy, "错误：" + ex.Message); }
-                finally { Main.Drivers = null; }
 
                 try
                 {
