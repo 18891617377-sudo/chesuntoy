@@ -363,6 +363,7 @@ namespace MetroUninstaller
                 "信任签名：" + PupDatabase.TrustedSignerSummary(),
                 "范围：扫描命中的流氓软件根系 + 同目录未签名组件，不格式化全盘"
             };
+            RiskNotice.AddActiveDefense(ov.Items);
             ov.PrimaryText = "创建还原点并预览计划";
             ov.SecondaryText = "取消";
             ov.Danger = true;

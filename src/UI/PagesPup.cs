@@ -264,6 +264,7 @@ namespace MetroUninstaller
                 + "2) 按 Geek / IObit 方式回扫残留；\n"
                 + "3) 清理 SoftCNKiller folder 标签命中的已知目录；\n"
                 + "4) 删除前自动备份并创建还原点（若设置开启）。\n\n"
+                + RiskNotice.ActiveDefenseText + "\n\n"
                 + "这比普通卸载强，但不会进入暴力清除模式的同目录未签名 PE 扩展。继续？";
             if (MessageBox.Show(msg, "CHESUN 流氓清理", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;
@@ -309,13 +310,15 @@ namespace MetroUninstaller
             Overlay ov = new Overlay();
             ov.Title = "永久 WDAC 拉黑？";
             ov.Subtitle = app.Name + " · 重启后按哈希拒绝";
-            ov.Items = new List<string>
+            List<string> items = new List<string>
             {
                 "策略目录：" + wdacDir,
                 "只拒绝该应用主程序哈希；不影响其他软件。",
                 "需要管理员权限；部署后重启生效。",
                 "误判可在“WDAC 策略救援”页恢复最近备份。"
             };
+            RiskNotice.AddWdac(items);
+            ov.Items = items;
             ov.PrimaryText = "是，部署 WDAC";
             ov.Danger = true;
             ov.SecondaryText = "否";

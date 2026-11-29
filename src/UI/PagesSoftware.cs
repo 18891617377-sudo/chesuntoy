@@ -644,6 +644,7 @@ namespace MetroUninstaller
             lines.Add("~系统原生 / WHQL / 其他软件驱动已锁定，不会出现在删除列表");
             lines.Add("删除前自动备份，保留 " + Config.BackupDays + " 天；可随时撤销");
             if (Config.CreateRestorePoint) lines.Add("将尝试创建系统还原点（需系统保护开启）");
+            RiskNotice.AddActiveDefense(lines);
 
             Overlay ov = new Overlay();
             ov.Title = "确认清理清单";
@@ -676,6 +677,7 @@ namespace MetroUninstaller
             {
                 lines.Add("!" + d.ServiceName + "  ·  " + d.SignatureText + "  ·  归属 " + d.Attribution + "%");
             }
+            RiskNotice.AddActiveDefense(lines);
 
             Overlay ov = new Overlay();
             ov.Title = "扫描完成";
@@ -706,6 +708,7 @@ namespace MetroUninstaller
             lines.Add("残留项 " + items.Count + " 个");
             lines.Add("归属驱动 " + drivers.Count + " 个");
             lines.Add("~系统原生 / WHQL 驱动保持锁定");
+            RiskNotice.AddActiveDefense(lines);
             ov.Items = lines;
             ov.PrimaryText = "开始清理";
             ov.SecondaryText = "取消";
@@ -818,7 +821,7 @@ namespace MetroUninstaller
             Overlay ov = new Overlay();
             ov.Title = "永久拉黑这个应用？";
             ov.Subtitle = "WDAC 按文件哈希拒绝，重启后生效";
-            ov.Items = new List<string>
+            List<string> items = new List<string>
             {
                 "应用：" + app.Name,
                 "策略目录：" + report.WdacPolicyDir,
@@ -826,6 +829,8 @@ namespace MetroUninstaller
                 "部署到 Active 后需要重启；以后同名文件再次出现也无法运行。",
                 "如果这是误判，可到“WDAC 策略救援”页恢复最近备份。"
             };
+            RiskNotice.AddWdac(items);
+            ov.Items = items;
             ov.PrimaryText = "是，部署 WDAC";
             ov.Danger = true;
             ov.SecondaryText = "否，只保留策略文件";

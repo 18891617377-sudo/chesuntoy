@@ -491,6 +491,7 @@ namespace MetroUninstaller
             lines.Add("~删除前会备份 .sys 文件与 Services 注册表项");
             lines.Add("~运行中的驱动：禁用启动 → 尝试热停止 → 删除服务 → 文件在重启时强制删除");
             lines.Add("~ACL 拒绝时自动用 SYSTEM 权限接管所有权；需要重启才能彻底清空内核中的镜像");
+            RiskNotice.AddDriverRisk(lines);
 
             Overlay ov = new Overlay();
             ov.Title = "强制卸载内核驱动";
@@ -529,6 +530,7 @@ namespace MetroUninstaller
             }
             lines.Add("~系统原生 / WHQL 驱动不在列表中");
             lines.Add("~ACL 被拒时自动 SYSTEM 接管；内核占用则登记重启删除");
+            RiskNotice.AddDriverRisk(lines);
 
             Overlay ov = new Overlay();
             ov.Title = "批量清理驱动";

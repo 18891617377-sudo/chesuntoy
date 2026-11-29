@@ -173,6 +173,7 @@ namespace MetroUninstaller
                 "只在你确认是恶意软件塞入的 WDAC 策略时使用。",
                 "主程序已经被 WDAC 拦住时，请用“生成离线脚本”在 WinPE/WinRE 里执行。"
             };
+            RiskNotice.AddWdac(ov.Items);
             ov.PrimaryText = "确认清除";
             ov.Danger = true;
             ov.TwoStep = true;
